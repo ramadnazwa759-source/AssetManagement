@@ -11,8 +11,7 @@
 <title>Login Admin | Kalisawah Asset Management</title>
 
 @vite(['resources/css/app.css', 'resources/js/app.js'])
-
-{{-- STYLE KHUSUS PESAN ERROR --}}
+s
 <style>
     .login-error {
         margin-bottom: 18px;

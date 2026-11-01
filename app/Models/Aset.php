@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Aset extends Model
 {
@@ -30,13 +31,21 @@ class Aset extends Model
         'tanggal_beli' => 'date',
     ];
 
-    // Relasi ke Jenis Aset
-    public function jenis()
+    public function jenis(): BelongsTo
     {
         return $this->belongsTo(
             JenisAset::class,
             'id_jenis',
             'id_jenis'
+        );
+    }
+
+    public function lokasi(): BelongsTo
+    {
+        return $this->belongsTo(
+            LokasiAset::class,
+            'id_lokasi',
+            'id_lokasi'
         );
     }
 }

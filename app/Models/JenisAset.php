@@ -23,6 +23,11 @@ class JenisAset extends Model
         'deskripsi',
     ];
 
+    protected $casts = [
+        'stok' => 'integer',
+    ];
+
+    // Relasi ke aset
     public function aset()
     {
         return $this->hasMany(
@@ -32,12 +37,13 @@ class JenisAset extends Model
         );
     }
 
+    // Relasi ke sub kategori aset
     public function subKategori()
-    {
-        return $this->belongsTo(
-            SubKategoriAset::class,
-            'id_sub_kategori_aset',
-            'id_sub_kategori'
-        );
-    }
+{
+    return $this->belongsTo(
+        SubKategoriAset::class,
+        'id_sub_kategori_aset',
+        'id_sub_kategori'
+    );
+}
 }

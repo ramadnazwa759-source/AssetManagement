@@ -10,28 +10,28 @@ $masterData = [
         'title' => 'Kategori & Subkategori',
         'description' => 'Kelola pengelompokan aset',
         'icon' => '▦',
-        'link' => '#',
+        'link' => route('kategori.index'),
     ],
 
     [
         'title' => 'Jenis Aset',
         'description' => 'Kelola jenis dan stok aset',
         'icon' => '▤',
-        'link' => '/jenis-aset',
+        'link' => route('jenis-aset.index'),
     ],
 
     [
         'title' => 'Lokasi Aset',
         'description' => 'Kelola lokasi penyimpanan aset',
         'icon' => '⌖',
-        'link' => '#',
+        'link' => route('lokasi.index'),
     ],
 
     [
         'title' => 'Data Aset',
         'description' => 'Lihat dan kelola data aset',
         'icon' => '▣',
-        'link' => '#',
+        'link' => route('aset.index'),
     ],
 
 ];
@@ -62,7 +62,7 @@ $masterData = [
         </p>
 
         <div class="hero-actions">
-            <a href="#" class="primary-button">
+            <a href="{{ route('aset.index') }}" class="primary-button">
                 Kelola Data Aset
                 <span>→</span>
             </a>

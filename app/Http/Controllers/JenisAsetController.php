@@ -5,16 +5,41 @@ namespace App\Http\Controllers;
 use App\Models\JenisAset;
 use App\Models\Aset;
 use App\Models\SubKategoriAset;
-
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class JenisAsetController extends Controller
 {
-    // Menampilkan semua data jenis aset
-    public function index()
+    /**
+     * FR-AM-JNS-001
+     * Menampilkan daftar Jenis Aset
+     *
+     * FR-AM-JNS-004
+     * Mencari Jenis Aset
+     */
+    public function index(Request $request)
     {
+        $request->validate([
+            'search' => 'nullable|string|max:100',
+        ]);
+
+        $search = trim($request->input('search', ''));
+
         $jenis = JenisAset::with('subKategori')
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('id_jenis', 'like', '%' . $search . '%')
+                        ->orWhere('nama_jenis', 'like', '%' . $search . '%')
+                        ->orWhere('status_jenis', 'like', '%' . $search . '%')
+                        ->orWhereHas('subKategori', function ($subQuery) use ($search) {
+                            $subQuery->where(
+                                'nama_sub_kategori',
+                                'like',
+                                '%' . $search . '%'
+                            );
+                        });
+                });
+            })
             ->latest()
             ->get();
 
@@ -24,93 +49,155 @@ class JenisAsetController extends Controller
         );
     }
 
-    // Menampilkan form tambah jenis aset
+
+    /**
+     * FR-AM-JNS-002
+     * Menampilkan form tambah Jenis Aset
+     */
     public function create()
-{
-    $subKategori = SubKategoriAset::all();
+    {
+        $subKategori = SubKategoriAset::all();
 
-    $lastJenis = JenisAset::orderBy('id_jenis', 'desc')->first();
+        /*
+         * Kode Jenis Aset dibuat otomatis oleh sistem.
+         * Admin tidak perlu mengirim id_jenis.
+         */
+        $idJenisBaru = $this->generateKodeJenis();
 
-    if ($lastJenis) {
-        $nomorTerakhir = (int) str_replace('JA-', '', $lastJenis->id_jenis);
-        $nomorBaru = $nomorTerakhir + 1;
-    } else {
-        $nomorBaru = 1;
+        return view(
+            'jenis-aset.create',
+            compact('subKategori', 'idJenisBaru')
+        );
     }
 
-    $idJenisBaru = 'JA-' . str_pad($nomorBaru, 3, '0', STR_PAD_LEFT);
 
-    return view(
-        'jenis-aset.create',
-        compact('subKategori', 'idJenisBaru')
-    );
-}
-
-    // Menyimpan jenis aset baru dan membuat aset sesuai stok
+    /**
+     * FR-AM-JNS-002
+     * Menambahkan Jenis Aset
+     */
     public function store(Request $request)
-{
-    $validated = $request->validate([
-        'id_sub_kategori_aset' => 'required|exists:sub_kategori_aset,id_sub_kategori',
-        'nama_jenis' => 'required|string|max:100|unique:jenis_aset,nama_jenis',
-        'stok' => 'required|integer|min:0',
-        'deskripsi' => 'nullable|string',
-    ]);
-
-    DB::transaction(function () use ($validated) {
-
-        $lastJenis = JenisAset::orderBy('id_jenis', 'desc')->first();
-
-        if ($lastJenis) {
-            $nomorTerakhir = (int) str_replace('JA-', '', $lastJenis->id_jenis);
-            $nomorBaru = $nomorTerakhir + 1;
-        } else {
-            $nomorBaru = 1;
+    {
+        /*
+         * VR-AM-JNS-004
+         * Admin tidak boleh menentukan kode jenis secara manual.
+         */
+        if ($request->has('id_jenis')) {
+            return back()
+                ->withInput()
+                ->withErrors([
+                    'id_jenis' => 'Kode Jenis Aset dibuat otomatis oleh sistem.'
+                ]);
         }
 
-        $idJenisBaru = 'JA-' . str_pad(
-            $nomorBaru,
-            3,
-            '0',
-            STR_PAD_LEFT
-        );
-
-        $jenis = JenisAset::create([
-            'id_jenis' => $idJenisBaru,
-            'id_sub_kategori_aset' => $validated['id_sub_kategori_aset'],
-            'nama_jenis' => $validated['nama_jenis'],
-            'stok' => $validated['stok'],
-            'status_jenis' => 'Aktif',
-            'deskripsi' => $validated['deskripsi'] ?? null,
+        /*
+         * Trim nama sebelum validasi.
+         * VR-AM-JNS-001
+         * VR-AM-JNS-002
+         */
+        $request->merge([
+            'nama_jenis' => trim($request->input('nama_jenis', '')),
         ]);
 
-        for ($i = 1; $i <= $validated['stok']; $i++) {
+        $validated = $request->validate([
+            'id_sub_kategori_aset' => [
+            'required',
+            'exists:sub_kategori_aset,id_sub_kategori',
+        ],
 
-            Aset::create([
-                'kode_aset' => $this->generateKodeAset(
-                    $jenis->nama_jenis,
-                    $i
-                ),
-                'id_jenis' => $jenis->id_jenis,
-                'id_lokasi' => null,
-                'nama_aset' => $jenis->nama_jenis,
-                'tanggal_beli' => null,
-                'kondisi_aset' => 'Baik',
-                'status_aset' => 'Tersedia',
-                'gambar' => null,
-                'keterangan' => null,
+            'nama_jenis' => [
+                'required',
+                'string',
+                'min:3',
+                'max:100',
+                'unique:jenis_aset,nama_jenis',
+            ],
+
+            'stok' => [
+                'required',
+                'integer',
+                'min:0',
+            ],
+
+            'deskripsi' => [
+                'nullable',
+                'string',
+            ],
+        ]);
+
+        DB::transaction(function () use ($validated) {
+
+            /*
+             * VR-AM-JNS-005
+             * Kode Jenis Aset dibuat server dan harus unik.
+             */
+            $idJenis = $this->generateKodeJenis();
+
+            $jenis = JenisAset::create([
+                'id_jenis' => $idJenis,
+                'id_sub_kategori_aset' =>
+                    $validated['id_sub_kategori_aset'],
+                'nama_jenis' =>
+                    $validated['nama_jenis'],
+                'stok' =>
+                    $validated['stok'],
+                'status_jenis' =>
+                    'Aktif',
+                'deskripsi' =>
+                    $validated['deskripsi'] ?? null,
             ]);
-        }
-    });
 
-    return redirect()
-        ->route('jenis-aset.index')
-        ->with(
-            'success',
-            'Jenis aset dan stok berhasil ditambahkan.'
-        );
-}
+            /*
+             * Membuat unit aset sesuai stok awal.
+             *
+             * FR-AM-JNS-005 dan BR-AM-JNS-017/018
+             */
+            for ($i = 1; $i <= $validated['stok']; $i++) {
 
-    // Menampilkan detail jenis aset
+                Aset::create([
+                    'kode_aset' => $this->generateKodeAset(
+                        $jenis->nama_jenis,
+                        $jenis->id_jenis
+                    ),
+
+                    'id_jenis' =>
+                        $jenis->id_jenis,
+
+                    'id_lokasi' =>
+                        null,
+
+                    'nama_aset' =>
+                        $jenis->nama_jenis,
+
+                    'tanggal_beli' =>
+                        null,
+
+                    'kondisi_aset' =>
+                        'Baik',
+
+                    'status_aset' =>
+                        'Tersedia',
+
+                    'gambar' =>
+                        null,
+
+                    'keterangan' =>
+                        null,
+                ]);
+            }
+        });
+
+        return redirect()
+            ->route('jenis-aset.index')
+            ->with(
+                'success',
+                'Jenis aset berhasil ditambahkan.'
+            );
+    }
+
+
+    /**
+     * Menampilkan detail Jenis Aset
+     */
     public function show(string $id)
     {
         $jenis = JenisAset::with([
@@ -119,12 +206,16 @@ class JenisAsetController extends Controller
         ])->findOrFail($id);
 
         return view(
-            'jenis-aset.index',
+            'jenis-aset.show',
             compact('jenis')
         );
     }
 
-    // Menampilkan form ubah jenis aset
+
+    /**
+     * FR-AM-JNS-003
+     * Menampilkan form edit
+     */
     public function edit(string $id)
     {
         $jenis = JenisAset::findOrFail($id);
@@ -132,87 +223,78 @@ class JenisAsetController extends Controller
         $subKategori = SubKategoriAset::all();
 
         return view(
-            'jenis-aset.edit',
+            'jenis-aset.update',
             compact('jenis', 'subKategori')
         );
     }
 
-    // Mengubah data jenis aset dan menambah stok
+
+    /**
+     * FR-AM-JNS-003
+     * Mengubah Jenis Aset
+     */
     public function update(Request $request, string $id)
     {
-        $jenis = JenisAset::findOrFail($id);
+        /*
+         * VR-AM-JNS-007
+         */
+        $jenis = JenisAset::find($id);
 
-        // Validasi data
-        $validated = $request->validate([
-            'id_sub_kategori_aset' =>
-                'required|exists:sub_kategori_aset,id_sub_kategori',
+        if (!$jenis) {
+            return back()
+                ->withInput()
+                ->withErrors([
+                    'jenis' => 'Jenis Aset yang akan diubah tidak ditemukan.'
+                ]);
+        }
 
-            'nama_jenis' =>
-                'required|string|max:100|unique:jenis_aset,nama_jenis,' . $id . ',id_jenis',
+        /*
+         * VR-AM-JNS-006
+         * Kode tidak boleh diubah.
+         */
+        if ($request->has('id_jenis')) {
+            return back()
+                ->withInput()
+                ->withErrors([
+                    'id_jenis' =>
+                        'Kode Jenis Aset tidak dapat diubah.'
+                ]);
+        }
 
-            'deskripsi' =>
-                'nullable|string',
-
-            'tambah_stok' =>
-                'nullable|integer|min:0',
+        /*
+         * VR-AM-JNS-001 dan VR-AM-JNS-002
+         */
+        $request->merge([
+            'nama_jenis' => trim($request->input('nama_jenis', '')),
         ]);
 
-        DB::transaction(function () use (
-            $jenis,
-            $validated
-        ) {
+        $validated = $request->validate([
+            'id_sub_kategori_aset' => [
+            'required',
+            'exists:sub_kategori_aset,id_sub_kategori',
+        ],
 
-            // Mengubah data jenis aset
-            $jenis->update([
-                'id_sub_kategori_aset' =>
-                    $validated['id_sub_kategori_aset'],
+            'nama_jenis' => [
+                'required',
+                'string',
+                'min:3',
+                'max:100',
+                'unique:jenis_aset,nama_jenis,' .
+                $jenis->id_jenis .
+                ',id_jenis',
+            ],
 
-                'nama_jenis' =>
-                    $validated['nama_jenis'],
+            'deskripsi' => [
+                'nullable',
+                'string',
+            ],
+        ]);
 
-                'deskripsi' =>
-                    $validated['deskripsi'] ?? null,
-            ]);
-
-            $tambahStok = $validated['tambah_stok'] ?? 0;
-
-            // Jika ada tambahan stok
-            if ($tambahStok > 0) {
-
-                $stokLama = $jenis->stok;
-
-                $stokBaru = $stokLama + $tambahStok;
-
-                // Mengubah jumlah stok
-                $jenis->update([
-                    'stok' => $stokBaru
-                ]);
-
-                // Membuat aset baru dari tambahan stok
-                for (
-                    $i = $stokLama + 1;
-                    $i <= $stokBaru;
-                    $i++
-                ) {
-
-                    Aset::create([
-                        'kode_aset' => $this->generateKodeAset(
-                            $jenis->nama_jenis,
-                            $i
-                        ),
-
-                        'id_jenis' => $jenis->id_jenis,
-                        'id_lokasi' => null,
-                        'nama_aset' => $jenis->nama_jenis,
-                        'tanggal_beli' => null,
-                        'kondisi_aset' => 'Baik',
-                        'status_aset' => 'Tersedia',
-                        'gambar' => null,
-                        'keterangan' => null,
-                    ]);
-                }
-            }
-        });
+        $jenis->update([
+            'id_sub_kategori_aset' => $validated['id_sub_kategori_aset'],
+            'nama_jenis' => $validated['nama_jenis'],
+            'deskripsi' => $validated['deskripsi'] ?? null,
+        ]);
 
         return redirect()
             ->route('jenis-aset.index')
@@ -222,26 +304,159 @@ class JenisAsetController extends Controller
             );
     }
 
-    // Mengubah status jenis aset
+
+    /**
+     * FR-AM-JNS-005
+     * Menambahkan stok Jenis Aset
+     */
+    public function addStock(Request $request, string $id)
+    {
+        /*
+         * VR-AM-JNS-010
+         * Status harus dicek langsung dari database.
+         */
+        $jenis = JenisAset::findOrFail($id);
+
+        if ($jenis->status_jenis === 'Nonaktif') {
+            return back()
+                ->withErrors([
+                    'tambah_stok' =>
+                        'Jenis Aset Nonaktif tidak dapat digunakan untuk menambah stok.'
+                ]);
+        }
+
+        /*
+         * VR-AM-JNS-009
+         */
+        $validated = $request->validate([
+            'tambah_stok' => [
+                'required',
+                'integer',
+                'min:1',
+            ],
+        ]);
+
+        DB::transaction(function () use ($jenis, $validated) {
+
+            $stokLama = (int) $jenis->stok;
+            $tambahStok = (int) $validated['tambah_stok'];
+
+            $stokBaru = $stokLama + $tambahStok;
+
+            /*
+             * Update stok Jenis Aset
+             */
+            $jenis->update([
+                'stok' => $stokBaru
+            ]);
+
+            /*
+             * VR-AM-JNS-012
+             * Membuat unit baru sebanyak jumlah stok tambahan.
+             */
+            for ($i = 0; $i < $tambahStok; $i++) {
+
+                Aset::create([
+                    'kode_aset' => $this->generateKodeAset(
+                        $jenis->nama_jenis,
+                        $jenis->id_jenis
+                    ),
+
+                    'id_jenis' =>
+                        $jenis->id_jenis,
+
+                    'id_lokasi' =>
+                        null,
+
+                    'nama_aset' =>
+                        $jenis->nama_jenis,
+
+                    'tanggal_beli' =>
+                        null,
+
+                    'kondisi_aset' =>
+                        'Baik',
+
+                    'status_aset' =>
+                        'Tersedia',
+
+                    'gambar' =>
+                        null,
+
+                    'keterangan' =>
+                        null,
+                ]);
+            }
+        });
+
+        return redirect()
+            ->route('jenis-aset.index')
+            ->with(
+                'success',
+                'Stok aset berhasil ditambahkan.'
+            );
+    }
+
+
+    /**
+     * FR-AM-JNS-006
+     * Mengubah status Jenis Aset
+     */
     public function ubahStatus(string $id)
     {
+        /*
+         * VR-AM-JNS-014
+         */
         $jenis = JenisAset::findOrFail($id);
+
+        DB::transaction(function () use ($jenis) {
+
+            if ($jenis->status_jenis === 'Aktif') {
+
+                /*
+                 * Menjadi Nonaktif
+                 */
+                $jenis->update([
+                    'status_jenis' => 'Nonaktif'
+                ]);
+
+                /*
+                 * BR-AM-JNS-021
+                 */
+                $jenis->aset()->update([
+                    'status_aset' => 'Nonaktif'
+                ]);
+
+            } else {
+
+                /*
+                 * Menjadi Aktif kembali
+                 */
+                $jenis->update([
+                    'status_jenis' => 'Aktif'
+                ]);
+
+                /*
+                 * Unit yang nonaktif karena Jenis Aset
+                 * kembali menjadi tersedia.
+                 */
+                $jenis->aset()
+                    ->where('status_aset', 'Nonaktif')
+                    ->update([
+                        'status_aset' => 'Tersedia'
+                    ]);
+            }
+        });
 
         if ($jenis->status_jenis === 'Aktif') {
 
-            $jenis->update([
-                'status_jenis' => 'Nonaktif'
-            ]);
-
-            $pesan = 'Jenis aset berhasil dinonaktifkan.';
+            $pesan =
+                'Jenis aset dan unit aset berhasil diaktifkan.';
 
         } else {
 
-            $jenis->update([
-                'status_jenis' => 'Aktif'
-            ]);
-
-            $pesan = 'Jenis aset berhasil diaktifkan.';
+            $pesan =
+                'Jenis aset dan unit aset berhasil dinonaktifkan.';
         }
 
         return redirect()
@@ -249,23 +464,92 @@ class JenisAsetController extends Controller
             ->with('success', $pesan);
     }
 
-    // Membuat kode aset berdasarkan nama jenis dan nomor
-    private function generateKodeAset(
-        string $namaJenis,
-        int $nomor
-    ) {
-        $prefix = $this->getPrefix($namaJenis);
 
-        return $prefix . str_pad(
-            $nomor,
-            2,
-            '0',
-            STR_PAD_LEFT
+    /**
+     * Generate kode Jenis Aset otomatis.
+     *
+     * Format:
+     * JA-001
+     * JA-002
+     * JA-003
+     */
+    private function generateKodeJenis(): string
+    {
+        $jenisTerakhir = JenisAset::query()
+            ->orderByRaw(
+                "CAST(SUBSTRING(id_jenis, 4) AS UNSIGNED) DESC"
+            )
+            ->first();
+
+        if (!$jenisTerakhir) {
+            $nomorBaru = 1;
+        } else {
+            $nomorTerakhir = (int) str_replace(
+                'JA-',
+                '',
+                $jenisTerakhir->id_jenis
+            );
+
+            $nomorBaru = $nomorTerakhir + 1;
+        }
+
+        do {
+            $kode = 'JA-' . str_pad(
+                $nomorBaru,
+                3,
+                '0',
+                STR_PAD_LEFT
+            );
+
+            $nomorBaru++;
+
+        } while (
+            JenisAset::where('id_jenis', $kode)->exists()
         );
+
+        return $kode;
     }
 
-    // Mengambil 3 huruf pertama dari nama jenis
-    private function getPrefix(string $namaJenis)
+
+    /**
+     * Generate kode Unit/Data Aset.
+     *
+     * Contoh:
+     * LAP01
+     * LAP02
+     * KUR01
+     */
+    private function generateKodeAset(
+        string $namaJenis,
+        string $idJenis
+    ): string {
+        $prefix = $this->getPrefix($namaJenis);
+
+        $nomor = Aset::where('id_jenis', $idJenis)->count() + 1;
+
+        do {
+
+            $kode = $prefix . str_pad(
+                $nomor,
+                2,
+                '0',
+                STR_PAD_LEFT
+            );
+
+            $nomor++;
+
+        } while (
+            Aset::where('kode_aset', $kode)->exists()
+        );
+
+        return $kode;
+    }
+
+
+    /**
+     * Mengambil 3 huruf pertama dari nama Jenis Aset.
+     */
+    private function getPrefix(string $namaJenis): string
     {
         $nama = preg_replace(
             '/[^a-zA-Z]/',
@@ -273,6 +557,14 @@ class JenisAsetController extends Controller
             trim($namaJenis)
         );
 
-        return strtoupper(substr($nama, 0, 3));
+        $prefix = strtoupper(
+            substr($nama, 0, 3)
+        );
+
+        return str_pad(
+            $prefix,
+            3,
+            'X'
+        );
     }
 }

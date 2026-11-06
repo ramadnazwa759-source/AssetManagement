@@ -16,13 +16,7 @@ class KategoriAsetController extends Controller
 
     public function index(Request $request)
     {
-        /*
-         * FR-AM-KAT-001
-         * BR-AM-KAT-001 s.d. BR-AM-KAT-003
-         * VR-AM-KAT-001 s.d. VR-AM-KAT-002
-         *
-         * Data kategori diambil langsung dari database.
-         */
+       
 
         $query = KategoriAset::query();
 
@@ -116,28 +110,12 @@ class KategoriAsetController extends Controller
 
     public function store(Request $request)
     {
-        /*
-         * VR-AM-KAT-011
-         *
-         * Proses penambahan hanya boleh dilakukan
-         * oleh Admin yang telah terautentikasi.
-         *
-         * Pemeriksaan utama tetap dilakukan oleh
-         * middleware Asset Management.
-         */
+       
         if (!$request->session()->get('asset_management_authenticated')) {
             return redirect()->route('auth.login');
         }
 
-        /*
-         * Ambil dan bersihkan nama kategori terlebih dahulu.
-         *
-         * VR-AM-KAT-004
-         * Tidak boleh kosong.
-         *
-         * VR-AM-KAT-005
-         * Nama kategori harus unik.
-         */
+       
         $namaKategori = trim(
             $request->input('nama_kategori', '')
         );

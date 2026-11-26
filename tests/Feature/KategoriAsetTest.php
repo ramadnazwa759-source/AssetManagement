@@ -6,6 +6,7 @@ use App\Models\KategoriAset;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
 
+
 class KategoriAsetTest extends TestCase
 {
     use DatabaseTransactions;
@@ -84,10 +85,11 @@ class KategoriAsetTest extends TestCase
         $this->assertDatabaseHas('kategori_aset', $payload);
 
         $indexResponse = $this->withSession($sessionData)
-            ->get(route('kategori.index'));
+        ->get(route('kategori.index'));
 
-        $indexResponse->assertStatus(200);
-        $indexResponse->assertSee('Peralatan Multimedia');
+    $indexResponse->assertStatus(200);
+    $indexResponse->assertSee('Camping');
+    $indexResponse->assertSee('Peralatan kusus camping kalisawah');
     }
 
     //  Menolak nama kategori kosong

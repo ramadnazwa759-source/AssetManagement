@@ -2,242 +2,275 @@
 
 @section('content')
 
-@if (session('success'))
-    <div class="alert-success">
-        ✓ {{ session('success') }}
-    </div>
-@endif
+<div class="dash">
 
-<section class="page-section">
-
-    {{-- HEADER --}}
-    <div class="page-top">
-        <div class="page-heading">
-
-            <a href="{{ route('kategori.index') }}" class="back-link">
-                ← Kembali ke Kategori Aset
-            </a>
-
-            <span class="page-eyebrow">
-                MASTER DATA
-            </span>
-
-            <h1>Sub Kategori Aset</h1>
-
-            <p>
-                Kelola sub kategori dari kategori
-                <strong>{{ $kategori->nama_kategori }}</strong>.
-            </p>
-
+    @if (session('success'))
+        <div class="alert-success">
+            ✓ {{ session('success') }}
         </div>
+    @endif
 
-        <div class="page-action">
-            <a
-                href="{{ route(
-                    'kategori.sub-kategori.create',
-                    $kategori->id_kategori
-                ) }}"
-                class="add-button"
-            >
-                <span>+</span>
-                Tambah Sub Kategori
-            </a>
-        </div>
-    </div>
+    <section class="page-section">
 
+        {{-- HEADER --}}
+        <div class="page-top">
+            <div class="page-heading">
+                <a href="{{ route('kategori.index') }}" class="back-link">
+                    <span aria-hidden="true">←</span> Kembali ke Kategori Aset
+                </a>
 
-    {{-- INFORMASI DATA --}}
-    <div class="data-info">
+                <span class="page-eyebrow">
+                    <span class="live-dot"></span>
+                    MASTER DATA · {{ $kategori->nama_kategori }}
+                </span>
 
-        <div class="info-left">
-            <strong>
-                {{ $subKategori->count() }}
-            </strong>
-
-            <span>
-                Sub kategori terdaftar
-            </span>
-        </div>
-
-        <div class="info-right">
-            Kategori:
-
-            <strong>
-                {{ $kategori->nama_kategori }}
-            </strong>
-
-            <span>
-                ({{ $kategori->id_kategori }})
-            </span>
-        </div>
-
-    </div>
-
-
-    {{-- TABLE --}}
-    <div class="table-card">
-
-        <div class="table-header">
-
-            <div>
-                <h3>
-                    Daftar Sub Kategori
-                </h3>
+                <h1>Sub Kategori Aset</h1>
 
                 <p>
-                    Daftar sub kategori yang termasuk dalam
-                    kategori {{ $kategori->nama_kategori }}.
+                    Sub kategori untuk kategori <strong>{{ $kategori->nama_kategori }}</strong> ({{ $kategori->id_kategori }}).
                 </p>
             </div>
 
-
-            {{-- SEARCH --}}
-            <form
-                action="{{ route(
-                    'kategori.sub-kategori.index',
-                    $kategori->id_kategori
-                ) }}"
-                method="GET"
-                class="search-form"
-            >
-                <input
-                    type="text"
-                    name="search"
-                    value="{{ request('search') }}"
-                    placeholder="Cari sub kategori..."
+            <div class="page-action">
+                <a
+                    href="{{ route(
+                        'kategori.sub-kategori.create',
+                        $kategori->id_kategori
+                    ) }}"
+                    class="add-button"
                 >
-
-                <button
-                    type="submit"
-                    class="search-button"
-                    title="Cari"
-                >
-                    🔍
-                </button>
-            </form>
-
+                    <span>+</span>
+                    Tambah Sub Kategori
+                </a>
+            </div>
         </div>
 
+        {{-- INFORMASI DATA --}}
+        <div class="data-info">
+            <div class="info-left">
+                <strong>
+                    {{ $subKategori->count() }}
+                </strong>
 
-        <div class="table-wrapper">
+                <span>
+                    Sub kategori terdaftar
+                </span>
+            </div>
 
-            <table>
+            <div class="info-right">
+                Kategori:
+                <strong>
+                    {{ $kategori->nama_kategori }}
+                </strong>
+                <span>
+                    ({{ $kategori->id_kategori }})
+                </span>
+            </div>
+        </div>
 
-                <thead>
-                    <tr>
-                        <th>ID Sub Kategori</th>
-                        <th>Nama Sub Kategori</th>
-                        <th>Gambar</th>
-                        <th>Deskripsi</th>
-                        <th>Aksi</th>
-                    </tr>
-                </thead>
+        {{-- TABLE --}}
+        <div class="table-card">
 
+            <div class="table-header">
+                <div class="table-heading">
+                    <h3>
+                        Daftar Sub Kategori · {{ $kategori->nama_kategori }}
+                    </h3>
 
-                <tbody>
+                    <p>
+                        Sub kategori yang termasuk dalam kategori {{ $kategori->nama_kategori }}.
+                    </p>
+                </div>
 
-                    @forelse ($subKategori as $item)
+                {{-- SEARCH --}}
+                <form
+                    action="{{ route(
+                        'kategori.sub-kategori.index',
+                        $kategori->id_kategori
+                    ) }}"
+                    method="GET"
+                    class="search-form"
+                >
+                    <input
+                        type="text"
+                        name="search"
+                        value="{{ request('search') }}"
+                        placeholder="Cari sub kategori..."
+                        aria-label="Cari sub kategori"
+                    >
 
+                    <button
+                        type="submit"
+                        class="search-button"
+                        title="Cari"
+                    >
+                        🔍
+                    </button>
+                </form>
+            </div>
+
+            <div class="table-wrapper">
+                <table class="responsive-table">
+                    <thead>
                         <tr>
+                            <th>ID Sub Kategori</th>
+                            <th>Nama Sub Kategori</th>
+                            <th>Gambar</th>
+                            <th>Deskripsi</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
 
-                            <td>
-                                <span class="kode-badge">
-                                    {{ $item->id_sub_kategori }}
-                                </span>
-                            </td>
-
-                            <td>
-                                <strong class="sub-kategori-name">
-                                    {{ $item->nama_sub_kategori }}
-                                </strong>
-                            </td>
-
-                            <td>
-                                @if ($item->gambar)
-
-                                    <img
-                                        src="{{ \Illuminate\Support\Facades\Storage::url($item->gambar) }}"
-                                        alt="Gambar {{ $item->nama_sub_kategori }}"
-                                        class="sub-kategori-image"
-                                    >
-
-                                @else
-
-                                    <span class="no-image">
-                                        Tidak ada gambar
+                    <tbody>
+                        @forelse ($subKategori as $item)
+                            <tr>
+                                <td data-label="ID Sub Kategori" class="cell-id">
+                                    <span class="kode-badge">
+                                        {{ $item->id_sub_kategori }}
                                     </span>
+                                </td>
 
-                                @endif
-                            </td>
+                                <td data-label="Nama Sub Kategori" class="cell-name">
+                                    <strong class="sub-kategori-name">
+                                        {{ $item->nama_sub_kategori }}
+                                    </strong>
+                                </td>
 
-                            <td>
-                                <span class="deskripsi-text">
-                                    {{ $item->deskripsi ?: '-' }}
-                                </span>
-                            </td>
+                                <td data-label="Gambar" class="cell-image">
+                                    @if ($item->gambar)
+                                        <img
+                                            src="{{ \Illuminate\Support\Facades\Storage::url($item->gambar) }}"
+                                            alt="Gambar {{ $item->nama_sub_kategori }}"
+                                            class="sub-kategori-image"
+                                        >
+                                    @else
+                                        <span class="no-image">
+                                            Tidak ada gambar
+                                        </span>
+                                    @endif
+                                </td>
 
-                            <td>
-                                <div class="action-buttons">
+                                <td data-label="Deskripsi" class="cell-desc">
+                                    <span class="deskripsi-text">
+                                        {{ $item->deskripsi ?: '-' }}
+                                    </span>
+                                </td>
 
-                                    <a
-                                        href="{{ route(
-                                            'kategori.sub-kategori.edit',
-                                            [
-                                                'id_kategori' => $kategori->id_kategori,
-                                                'id' => $item->id_sub_kategori
-                                            ]
-                                        ) }}"
-                                        class="edit-button"
-                                        title="Ubah Sub Kategori"
-                                    >
-                                        ✎
-                                    </a>
-
-                                </div>
-                            </td>
-
-                        </tr>
-
-                    @empty
-
-                        <tr>
-                            <td
-                                colspan="5"
-                                class="empty-data"
-                            >
-                                @if (request('search'))
-
-                                    Sub kategori
-                                    "{{ request('search') }}"
-                                    tidak ditemukan.
-
-                                @else
-
-                                    Belum ada sub kategori untuk
-                                    kategori ini.
-
-                                @endif
-                            </td>
-                        </tr>
-
-                    @endforelse
-
-                </tbody>
-
-            </table>
+                                <td data-label="Aksi" class="cell-action">
+                                    <div class="action-buttons">
+                                        <a
+                                            href="{{ route(
+                                                'kategori.sub-kategori.edit',
+                                                [
+                                                    'id_kategori' => $kategori->id_kategori,
+                                                    'id' => $item->id_sub_kategori
+                                                ]
+                                            ) }}"
+                                            class="edit-button"
+                                            title="Ubah Sub Kategori"
+                                        >
+                                            ✎
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr class="empty-row">
+                                <td
+                                    colspan="5"
+                                    class="empty-data"
+                                >
+                                    @if (request('search'))
+                                        Sub kategori
+                                        "{{ request('search') }}"
+                                        tidak ditemukan.
+                                    @else
+                                        Belum ada sub kategori untuk
+                                        kategori ini.
+                                    @endif
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
 
         </div>
 
-    </div>
+    </section>
 
-</section>
+</div>
 
 @endsection
 
-
 @push('styles')
-
 <style>
+/* =====================================================
+   GLOBAL (SAMA DENGAN INDEX DATA ASET)
+===================================================== */
+
+.dash {
+    --forest: #245b45;
+    --forest-dark: #194532;
+    --sage: #e9f2eb;
+    --mint: #d8eee1;
+    --ink: #23352c;
+    --muted: #829087;
+    --line: #e8eee9;
+
+    width: min(100% - 56px, 1380px);
+    margin: 0 auto;
+    padding: 30px 0 35px;
+    color: var(--ink);
+    font-family: 'Poppins', 'Segoe UI', sans-serif;
+}
+
+.dash *,
+.dash *::before,
+.dash *::after {
+    box-sizing: border-box;
+}
+
+.dash h1,
+.dash h3,
+.dash p {
+    margin: 0;
+}
+
+.dash a {
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Hilangkan footer */
+footer,
+.footer,
+.app-footer,
+.site-footer {
+    display: none !important;
+}
+
+/* =====================================================
+   ANIMASI
+===================================================== */
+
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes softPulse {
+    0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(83, 177, 122, .35); }
+    50%      { opacity: .75; box-shadow: 0 0 0 7px rgba(83, 177, 122, 0); }
+}
+
+.page-top,
+.data-info,
+.table-card {
+    animation: fadeUp .65s ease both;
+}
+
+.data-info { animation-delay: .08s; }
+.table-card { animation-delay: .16s; }
 
 /* =====================================================
    PAGE
@@ -245,86 +278,119 @@
 
 .page-section {
     width: 100%;
-    max-width: 1500px;
-    margin: 20px auto 0;
-    padding: 32px 40px 60px;
-    box-sizing: border-box;
 }
 
-
 /* =====================================================
-   HEADER
+   HEADER (BANNER HIJAU)
 ===================================================== */
 
 .page-top {
+    position: relative;
     display: flex;
+    align-items: center;
     justify-content: space-between;
-    align-items: flex-start;
-    gap: 30px;
-    margin-bottom: 30px;
+    gap: 24px;
+    min-height: 205px;
+    overflow: hidden;
+    padding: 30px 46px;
+    margin-bottom: 22px;
+    border: 1px solid #d5e8d9;
+    border-radius: 23px;
+    background:
+        radial-gradient(circle at 90% 15%, rgba(255,255,255,.18), transparent 30%),
+        linear-gradient(115deg, #194c37 0%, #28674a 58%, #3c805c 100%);
+    color: #fff;
+    box-shadow: 0 12px 30px rgba(31, 91, 62, .14);
+}
+
+.page-top::after {
+    content: '';
+    position: absolute;
+    width: 180px;
+    height: 350px;
+    top: -70px;
+    right: 25%;
+    background: rgba(255,255,255,.035);
+    transform: rotate(35deg);
 }
 
 .page-heading {
+    position: relative;
+    z-index: 2;
     flex: 1;
+    min-width: 0;
 }
 
 .back-link {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 9px 16px;
-    background: #ffffff;
-    border: 1px solid #d8dee8;
-    border-radius: 8px;
-    color: #315b91;
+    padding: 8px 15px;
+    margin-bottom: 18px;
+    border: 1px solid rgba(255,255,255,.28);
+    border-radius: 999px;
+    background: rgba(255,255,255,.13);
+    color: #fff;
     text-decoration: none;
-    font-size: 14px;
+    font-size: 12px;
     font-weight: 600;
-    margin-bottom: 24px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-    transition: all 0.15s ease;
+    backdrop-filter: blur(6px);
+    transition: .25s ease;
 }
 
 .back-link:hover {
-    background: #f5f8fc;
-    border-color: #315b91;
-    color: #244a7c;
+    background: #fff;
+    color: var(--forest);
+    transform: translateX(-3px);
 }
 
 .page-eyebrow {
-    display: block;
-    margin-bottom: 6px;
-    color: #2563eb;
-    font-size: 11px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 8px;
+    color: #d4ead9;
+    font-size: 10px;
     font-weight: 700;
-    letter-spacing: 0.08em;
+    letter-spacing: 2px;
+}
+
+.live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #a9e8b9;
+    animation: softPulse 2s infinite;
 }
 
 .page-heading h1 {
-    margin: 0;
-    color: #0f172a;
-    font-size: 30px;
-    line-height: 1.2;
+    color: #fff;
+    font-size: clamp(24px, 3vw, 34px);
     font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -.8px;
 }
 
 .page-heading p {
-    margin: 8px 0 0;
-    color: #64748b;
-    font-size: 14px;
-    line-height: 1.5;
+    max-width: 540px;
+    margin-top: 10px;
+    color: #d8e9dd;
+    font-size: 13px;
+    line-height: 1.8;
 }
 
 .page-heading p strong {
-    color: #0f172a;
+    color: #fff;
+    font-weight: 700;
 }
-
 
 /* =====================================================
    BUTTON TAMBAH
 ===================================================== */
 
 .page-action {
+    position: relative;
+    z-index: 2;
     flex-shrink: 0;
 }
 
@@ -333,83 +399,124 @@
     align-items: center;
     justify-content: center;
     gap: 8px;
-    padding: 12px 18px;
-    background: #2563eb;
-    color: #ffffff;
+    min-height: 44px;
+    padding: 0 20px;
+    border: 1px solid rgba(255,255,255,.32);
+    border-radius: 12px;
+    background: rgba(255,255,255,.16);
+    color: #fff;
     text-decoration: none;
-    border-radius: 8px;
-    font-size: 14px;
+    font-size: 12px;
     font-weight: 600;
-    transition: 0.2s;
+    white-space: nowrap;
+    backdrop-filter: blur(8px);
+    transition: .25s ease;
 }
 
 .add-button:hover {
-    background: #1d4ed8;
+    background: #fff;
+    color: var(--forest);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(15, 45, 31, .22);
 }
 
 .add-button span {
-    font-size: 20px;
+    font-size: 18px;
+    font-weight: 600;
     line-height: 1;
 }
-
 
 /* =====================================================
    INFORMASI DATA
 ===================================================== */
 
 .data-info {
+    position: relative;
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    padding: 17px 22px;
-    margin-bottom: 20px;
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 10px;
+    justify-content: space-between;
+    gap: 12px;
+    overflow: hidden;
+    padding: 18px 22px;
+    margin-bottom: 22px;
+    border: 1px solid #d2e9d7;
+    border-radius: 17px;
+    background: linear-gradient(145deg, #fff 25%, #e9f5ec);
+    box-shadow: 0 4px 15px rgba(36, 75, 49, .045);
+}
+
+.data-info::after {
+    content: '';
+    position: absolute;
+    width: 100px;
+    height: 100px;
+    top: -45px;
+    right: -30px;
+    border: 17px solid #d1e9d7;
+    border-radius: 50%;
+    opacity: .6;
 }
 
 .info-left {
+    position: relative;
+    z-index: 1;
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
 }
 
 .info-left strong {
-    color: #2563eb;
-    font-size: 22px;
+    color: #37835a;
+    font-size: 32px;
     font-weight: 700;
+    line-height: 1;
+    letter-spacing: -1px;
 }
 
 .info-left span {
-    color: #64748b;
-    font-size: 13px;
+    color: #68776d;
+    font-size: 12px;
+    font-weight: 600;
 }
 
 .info-right {
-    color: #64748b;
-    font-size: 13px;
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 14px;
+    margin-right: 40px;
+    border-radius: 20px;
+    background: #eaf5ed;
+    color: #44825a;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
 }
 
 .info-right strong {
-    color: #0f172a;
+    color: var(--forest-dark);
+    font-weight: 700;
 }
 
 .info-right span {
-    color: #94a3b8;
+    color: #68776d;
+    font-size: 10px;
 }
-
 
 /* =====================================================
    TABLE CARD
 ===================================================== */
 
 .table-card {
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 10px;
+    min-width: 0;
     overflow: hidden;
+    border: 1px solid #e5ede6;
+    border-radius: 17px;
+    background: #fff;
+    box-shadow: 0 4px 16px rgba(32, 67, 44, .04);
 }
-
 
 /* =====================================================
    TABLE HEADER
@@ -417,26 +524,29 @@
 
 .table-header {
     display: flex;
-    justify-content: space-between;
     align-items: center;
+    justify-content: space-between;
     gap: 20px;
-    padding: 20px 22px;
-    border-bottom: 1px solid #e2e8f0;
+    padding: 18px 22px;
+    border-bottom: 1px solid #edf1ed;
+}
+
+.table-heading {
+    min-width: 0;
 }
 
 .table-header h3 {
-    margin: 0;
-    color: #0f172a;
-    font-size: 16px;
-    font-weight: 600;
+    color: #34483b;
+    font-size: 15px;
+    font-weight: 700;
 }
 
 .table-header p {
-    margin: 5px 0 0;
-    color: #64748b;
-    font-size: 13px;
+    margin-top: 4px;
+    color: #929e95;
+    font-size: 11px;
+    line-height: 1.6;
 }
-
 
 /* =====================================================
    SEARCH
@@ -445,120 +555,141 @@
 .search-form {
     display: flex;
     align-items: center;
-    gap: 8px;
     flex-shrink: 0;
+    gap: 8px;
 }
 
 .search-form input {
     width: 250px;
-    height: 38px;
-    padding: 0 12px;
-    border: 1px solid #cbd5e1;
-    border-radius: 7px;
+    min-width: 0;
+    height: 42px;
+    padding: 0 14px;
+    border: 1px solid #dce9df;
+    border-radius: 11px;
     outline: none;
-    color: #334155;
-    font-size: 13px;
-    box-sizing: border-box;
+    background: #fbfdfb;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 12px;
+    transition: .25s ease;
 }
 
 .search-form input:focus {
-    border-color: #2563eb;
+    border-color: #6aa583;
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(56, 128, 88, .12);
 }
 
 .search-button {
-    width: 38px;
-    height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 42px;
+    height: 42px;
+    padding: 0;
     border: none;
-    border-radius: 7px;
-    background: #2563eb;
-    color: #ffffff;
-    cursor: pointer;
+    border-radius: 11px;
+    background: var(--forest);
+    color: #fff;
+    font-family: inherit;
     font-size: 15px;
-    transition: 0.2s;
+    cursor: pointer;
+    transition: .25s ease;
 }
 
 .search-button:hover {
-    background: #1d4ed8;
+    background: var(--forest-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(36, 91, 69, .22);
 }
 
-
 /* =====================================================
-   TABLE
+   TABLE (DESKTOP)
 ===================================================== */
 
 .table-wrapper {
     width: 100%;
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
 }
 
 table {
     width: 100%;
     border-collapse: collapse;
-    table-layout: auto;
 }
 
 thead {
-    background: #11569c;
+    background: var(--forest);
 }
 
 th {
-    padding: 14px 18px;
-    color: #ffffff;
+    padding: 14px 16px;
+    color: #fff;
     text-align: left;
-    font-size: 13px;
+    font-size: 11px;
     font-weight: 600;
+    letter-spacing: .3px;
     white-space: nowrap;
 }
 
 td {
-    padding: 16px 18px;
-    border-top: 1px solid #f1f5f9;
-    color: #475569;
-    font-size: 14px;
+    padding: 15px 16px;
+    border-top: 1px solid #edf1ed;
+    color: #526458;
+    font-size: 12px;
     vertical-align: middle;
 }
 
 tbody tr {
-    transition: background 0.15s;
+    transition: background .2s ease;
 }
 
 tbody tr:hover {
-    background: #f8fafc;
+    background: #f4faf5;
 }
 
-
 /* =====================================================
-   ID
+   ID, NAMA, GAMBAR, DESKRIPSI
 ===================================================== */
 
 .kode-badge {
-    color: #64748b;
-    font-size: 13px;
-    font-weight: 600;
+    display: inline-block;
+    padding: 4px 9px;
+    border-radius: 8px;
+    background: var(--sage);
+    color: var(--forest);
+    font-size: 11px;
+    font-weight: 700;
     white-space: nowrap;
 }
 
-
-/* =====================================================
-   NAMA SUB KATEGORI
-===================================================== */
-
 .sub-kategori-name {
-    color: #07549f;
-    font-size: 14px;
-    font-weight: 600;
+    color: #34483b;
+    font-size: 12px;
+    font-weight: 700;
 }
 
+.sub-kategori-image {
+    display: block;
+    width: 72px;
+    height: 54px;
+    object-fit: cover;
+    border-radius: 9px;
+    border: 1px solid #dce9df;
+}
 
-/* =====================================================
-   DESKRIPSI
-===================================================== */
+.no-image {
+    color: #929e95;
+    font-size: 11px;
+}
 
 .deskripsi-text {
-    color: #64748b;
-    font-size: 14px;
+    display: inline-block;
+    color: #526458;
+    font-size: 12px;
+    line-height: 1.6;
 }
-
 
 /* =====================================================
    AKSI
@@ -570,91 +701,59 @@ tbody tr:hover {
     gap: 8px;
 }
 
-
-/* =====================================================
-   EDIT
-===================================================== */
-
 .edit-button {
-    width: 38px;
-    height: 38px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background: #fff3c4;
-    color: #9a6b00;
-    border-radius: 7px;
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: #fbf0e3;
+    color: #c18445;
     text-decoration: none;
-    font-size: 17px;
-    transition: 0.2s;
+    font-size: 16px;
+    transition: .25s ease;
 }
 
 .edit-button:hover {
-    background: #fde68a;
-    transform: translateY(-1px);
+    background: #c18445;
+    color: #fff;
+    transform: rotate(-7deg) scale(1.08);
 }
 
-
 /* =====================================================
-   EMPTY DATA
+   EMPTY DATA & ALERT
 ===================================================== */
 
 .empty-data {
-    padding: 45px 20px !important;
-    color: #94a3b8;
+    padding: 44px 20px !important;
+    color: #929e95;
     text-align: center;
-    font-size: 14px;
+    font-size: 12px;
+    line-height: 1.8;
 }
-
-
-/* =====================================================
-   ALERT SUCCESS
-===================================================== */
 
 .alert-success {
-    width: calc(100% - 88px);
-    max-width: 1412px;
-    margin: 18px auto 0;
-    padding: 12px 18px;
-    background: #f0fdf4;
-    border: 1px solid #bbf7d0;
-    border-radius: 8px;
-    color: #166534;
-    font-size: 14px;
-    box-sizing: border-box;
+    margin-bottom: 18px;
+    padding: 13px 18px;
+    border: 1px solid #d1e9d7;
+    border-radius: 13px;
+    background: #e9f5ec;
+    color: #2b6b48;
+    font-size: 12px;
+    animation: fadeUp .5s ease both;
 }
 
-
 /* =====================================================
-   RESPONSIVE
+   RESPONSIVE — TABLET
 ===================================================== */
 
-@media (max-width: 900px) {
-
-    .page-section {
-        padding: 70px 20px 40px;
-    }
-
-    .page-top {
-        flex-direction: column;
-        align-items: flex-start;
-    }
-
-    .page-action {
-        width: 100%;
-    }
-
-    .add-button {
-        width: 100%;
-    }
-
-    .data-info {
-        gap: 10px;
-    }
-
+@media (max-width: 1150px) {
     .table-header {
         flex-direction: column;
-        align-items: flex-start;
+        align-items: stretch;
+        gap: 14px;
     }
 
     .search-form {
@@ -667,48 +766,186 @@ tbody tr:hover {
     }
 }
 
+@media (max-width: 900px) {
+    .page-top {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 18px;
+    }
 
-@media (max-width: 600px) {
+    .page-action {
+        width: 100%;
+    }
 
-    .page-section {
-        padding: 65px 15px 35px;
+    .add-button {
+        width: 100%;
+    }
+}
+
+/* =====================================================
+   RESPONSIVE — HP (TABEL JADI KARTU)
+===================================================== */
+
+@media (max-width: 720px) {
+    .dash {
+        width: calc(100% - 30px);
+        padding-top: 20px;
+    }
+
+    .page-top {
+        min-height: 0;
+        padding: 24px 22px;
+        border-radius: 20px;
+    }
+
+    .page-heading h1 {
+        font-size: 25px;
+    }
+
+    .page-heading p {
+        font-size: 12px;
     }
 
     .data-info {
         flex-direction: column;
         align-items: flex-start;
-        gap: 8px;
+        gap: 10px;
+        padding: 16px 18px;
     }
 
     .info-right {
+        margin-right: 0;
+        padding: 5px 11px;
+        white-space: normal;
+    }
+
+    .table-header {
+        padding: 17px 16px;
+    }
+
+    .table-wrapper {
+        overflow: visible;
+        padding: 14px;
+        background: #f7fbf8;
+    }
+
+    .responsive-table,
+    .responsive-table tbody {
+        display: block;
+        width: 100%;
+    }
+
+    .responsive-table thead {
+        display: none;
+    }
+
+    .responsive-table tbody tr {
+        display: block;
+        margin-bottom: 12px;
+        padding: 4px 14px;
+        border: 1px solid #e5ede6;
+        border-radius: 15px;
+        background: #fff;
+        box-shadow: 0 3px 12px rgba(32, 67, 44, .045);
+    }
+
+    .responsive-table tbody tr:last-child {
+        margin-bottom: 0;
+    }
+
+    .responsive-table tbody tr:hover {
+        background: #fff;
+    }
+
+    .responsive-table td {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 11px 0;
+        border-top: 1px dashed #e5ede6;
+        text-align: right;
         font-size: 12px;
     }
 
-    th,
-    td {
-        padding: 13px 12px;
+    .responsive-table td:first-child {
+        border-top: none;
+    }
+
+    .responsive-table td::before {
+        content: attr(data-label);
+        flex-shrink: 0;
+        color: #98a49c;
+        text-align: left;
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+    }
+
+    .responsive-table .cell-name {
+        padding-top: 13px;
+    }
+
+    .responsive-table .sub-kategori-name {
+        font-size: 13px;
+    }
+
+    .responsive-table .cell-desc {
+        align-items: flex-start;
+    }
+
+    .responsive-table .deskripsi-text {
+        text-align: right;
+    }
+
+    .responsive-table .cell-action {
+        padding-bottom: 13px;
+    }
+
+    .responsive-table .empty-row {
+        padding: 0;
+    }
+
+    .responsive-table .empty-row td {
+        display: block;
+        text-align: center;
+    }
+
+    .responsive-table .empty-row td::before {
+        content: none;
     }
 }
 
+@media (max-width: 380px) {
+    .dash {
+        width: calc(100% - 24px);
+    }
 
-/* =====================================================
-   GAMBAR SUB KATEGORI
-===================================================== */
+    .page-top {
+        padding: 20px 18px;
+    }
 
-.sub-kategori-image {
-    width: 70px;
-    height: 55px;
-    object-fit: cover;
-    border-radius: 7px;
-    border: 1px solid #e2e8f0;
-    display: block;
+    .page-heading h1 {
+        font-size: 22px;
+    }
+
+    .table-wrapper {
+        padding: 10px;
+    }
+
+    .responsive-table tbody tr {
+        padding: 3px 12px;
+    }
 }
 
-.no-image {
-    color: #94a3b8;
-    font-size: 12px;
+@media (prefers-reduced-motion: reduce) {
+    .dash *,
+    .dash *::before,
+    .dash *::after {
+        animation: none !important;
+        transition: none !important;
+    }
 }
-
 </style>
-
 @endpush

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\JenisAset;
 use App\Models\Aset;
+use App\Models\RiwayatAset;
 use App\Models\SubKategoriAset;
 use App\Services\StockRules;
 use Illuminate\Http\Request;
@@ -131,10 +132,10 @@ class JenisAsetController extends Controller
             ]);
 
             // Membuat unit aset sesuai stok awal.
-            // created_at otomatis mencatat waktu setiap unit dibuat.
+            // Setiap unit langsung dicatat ke Riwayat Aset.
             for ($i = 0; $i < $validated['stok']; $i++) {
 
-                Aset::create([
+                $aset = Aset::create([
                     'kode_aset' => $this->generateKodeAset(
                         $jenis->nama_jenis,
                         $jenis->id_jenis
@@ -149,6 +150,9 @@ class JenisAsetController extends Controller
                     'gambar' => null,
                     'keterangan' => null,
                 ]);
+
+                // Mencatat riwayat penambahan unit aset.
+                $this->catatRiwayatPenambahan($aset);
             }
         });
 
@@ -268,95 +272,101 @@ class JenisAsetController extends Controller
      * FR-AM-JNS-005
      * Menambahkan stok Jenis Aset.
      */
-    
-public function addStock(Request $request, string $id)
-{
-    // VR-AM-JNS-009
-    $validated = $request->validate([
-        'tambah_stok' => [
-            'required',
-            'integer',
-            'min:1',
-        ],
-    ]);
-
-    // Proses penambahan stok dilakukan dalam transaksi.
-    $berhasil = DB::transaction(function () use ($id, $validated) {
-
-        // Mengunci data Jenis Aset selama proses penambahan stok.
-        $jenis = JenisAset::where('id_jenis', $id)
-            ->lockForUpdate()
-            ->firstOrFail();
-
-        // Menggunakan aturan penambahan stok dari StockRules.
-        $rules = new StockRules();
-
-        // VR-AM-JNS-010
-        // Jenis Aset Nonaktif tidak boleh ditambahkan stok.
-        if (!$rules->canAddStock($jenis->status_jenis)) {
-            return false;
-        }
-
-        $stokLama = (int) $jenis->stok;
-        $tambahStok = (int) $validated['tambah_stok'];
-
-        // Menghitung jumlah stok baru menggunakan StockRules.
-        $stokBaru = $rules->calculateNewStock(
-            $stokLama,
-            $tambahStok
-        );
-
-        // Memperbarui jumlah stok pada Jenis Aset.
-        $jenis->update([
-            'stok' => $stokBaru,
+    public function addStock(Request $request, string $id)
+    {
+        // VR-AM-JNS-009
+        $validated = $request->validate([
+            'tambah_stok' => [
+                'required',
+                'integer',
+                'min:1',
+            ],
         ]);
 
-        // VR-AM-JNS-012
-        // Membuat unit baru sebanyak jumlah stok tambahan.
-        for ($i = 0; $i < $tambahStok; $i++) {
+        // Proses penambahan stok dilakukan dalam transaksi.
+        $berhasil = DB::transaction(function () use ($id, $validated) {
 
-            Aset::create([
-                'kode_aset' => $this->generateKodeAset(
-                    $jenis->nama_jenis,
-                    $jenis->id_jenis
-                ),
+            // Mengunci data Jenis Aset selama proses penambahan stok.
+            $jenis = JenisAset::where('id_jenis', $id)
+                ->lockForUpdate()
+                ->firstOrFail();
 
-                'id_jenis' => $jenis->id_jenis,
-                'id_lokasi' => null,
-                'nama_aset' => $jenis->nama_jenis,
-                'tanggal_beli' => null,
-                'kondisi_aset' => 'Baik',
-                'status_aset' => 'Tersedia',
-                'gambar' => null,
-                'keterangan' => null,
+            // Menggunakan aturan penambahan stok dari StockRules.
+            $rules = new StockRules();
+
+            // VR-AM-JNS-010
+            // Jenis Aset Nonaktif tidak boleh ditambahkan stok.
+            if (!$rules->canAddStock($jenis->status_jenis)) {
+                return false;
+            }
+
+            $stokLama = (int) $jenis->stok;
+            $tambahStok = (int) $validated['tambah_stok'];
+
+            // Menghitung jumlah stok baru menggunakan StockRules.
+            $stokBaru = $rules->calculateNewStock(
+                $stokLama,
+                $tambahStok
+            );
+
+            // Memperbarui jumlah stok pada Jenis Aset.
+            $jenis->update([
+                'stok' => $stokBaru,
             ]);
+
+            // VR-AM-JNS-012
+            // Membuat unit baru sebanyak jumlah stok tambahan.
+            // Setiap unit langsung dicatat ke Riwayat Aset.
+            for ($i = 0; $i < $tambahStok; $i++) {
+
+                $aset = Aset::create([
+                    'kode_aset' => $this->generateKodeAset(
+                        $jenis->nama_jenis,
+                        $jenis->id_jenis
+                    ),
+
+                    'id_jenis' => $jenis->id_jenis,
+                    'id_lokasi' => null,
+                    'nama_aset' => $jenis->nama_jenis,
+                    'tanggal_beli' => null,
+                    'kondisi_aset' => 'Baik',
+                    'status_aset' => 'Tersedia',
+                    'gambar' => null,
+                    'keterangan' => null,
+                ]);
+
+                // Mencatat riwayat penambahan unit aset.
+                $this->catatRiwayatPenambahan($aset);
+            }
+
+            return true;
+        });
+
+        // Jika Jenis Aset Nonaktif, penambahan stok ditolak.
+        if (!$berhasil) {
+            return back()
+                ->withErrors([
+                    'tambah_stok' =>
+                        'Jenis Aset Nonaktif tidak dapat digunakan untuk menambah stok.',
+                ]);
         }
 
-        return true;
-    });
-
-    // Jika Jenis Aset Nonaktif, penambahan stok ditolak.
-    if (!$berhasil) {
-        return back()
-            ->withErrors([
-                'tambah_stok' =>
-                    'Jenis Aset Nonaktif tidak dapat digunakan untuk menambah stok.',
-            ]);
+        // Jika berhasil, kembali ke halaman Jenis Aset.
+        return redirect()
+            ->route('jenis-aset.index')
+            ->with(
+                'success',
+                'Stok aset berhasil ditambahkan.'
+            );
     }
-
-    // Jika berhasil, kembali ke halaman Jenis Aset.
-    return redirect()
-        ->route('jenis-aset.index')
-        ->with(
-            'success',
-            'Stok aset berhasil ditambahkan.'
-        );
-}
 
 
     /**
      * FR-AM-JNS-006
      * Mengubah status Jenis Aset.
+     *
+     * Setiap perubahan status unit aset
+     * dicatat ke dalam Riwayat Aset.
      */
     public function ubahStatus(string $id)
     {
@@ -380,11 +390,27 @@ public function addStock(Request $request, string $id)
                  * Unit Dipinjam dan Perlu Perbaikan
                  * tetap mempertahankan statusnya.
                  */
-                $jenis->aset()
+                $unitTersedia = $jenis->aset()
                     ->where('status_aset', 'Tersedia')
-                    ->update([
+                    ->lockForUpdate()
+                    ->get();
+
+                foreach ($unitTersedia as $aset) {
+
+                    $statusLama = $aset->status_aset;
+
+                    $aset->update([
                         'status_aset' => 'Nonaktif',
                     ]);
+
+                    // Mencatat perubahan status unit.
+                    $this->catatRiwayatStatus(
+                        $aset,
+                        $statusLama,
+                        'Nonaktif',
+                        'Status unit berubah karena Jenis Aset dinonaktifkan.'
+                    );
+                }
 
             } else {
 
@@ -399,9 +425,12 @@ public function addStock(Request $request, string $id)
                  */
                 $unitNonaktif = $jenis->aset()
                     ->where('status_aset', 'Nonaktif')
+                    ->lockForUpdate()
                     ->get();
 
                 foreach ($unitNonaktif as $aset) {
+
+                    $statusLama = $aset->status_aset;
 
                     $statusBaru = $aset->kondisi_aset === 'Baik'
                         ? 'Tersedia'
@@ -410,6 +439,14 @@ public function addStock(Request $request, string $id)
                     $aset->update([
                         'status_aset' => $statusBaru,
                     ]);
+
+                    // Mencatat perubahan status unit.
+                    $this->catatRiwayatStatus(
+                        $aset,
+                        $statusLama,
+                        $statusBaru,
+                        'Status unit berubah karena Jenis Aset diaktifkan kembali.'
+                    );
                 }
             }
         });
@@ -423,6 +460,54 @@ public function addStock(Request $request, string $id)
         return redirect()
             ->route('jenis-aset.index')
             ->with('success', $pesan);
+    }
+
+
+    /**
+     * Mencatat riwayat penambahan unit aset.
+     */
+    private function catatRiwayatPenambahan(Aset $aset): void
+    {
+        RiwayatAset::create([
+            'kode_aset' => $aset->kode_aset,
+            'jenis_aktivitas' => 'Penambahan Aset',
+            'tanggal_aktivitas' => now(),
+
+            'kondisi_sebelumnya' => null,
+            'kondisi_sesudahnya' => $aset->kondisi_aset,
+
+            'status_sebelumnya' => null,
+            'status_sesudahnya' => $aset->status_aset,
+
+            'keterangan' => 'Unit aset ditambahkan ke dalam sistem dengan jenis aset '
+                . $aset->nama_aset
+                . ' (' . $aset->id_jenis . ').',
+        ]);
+    }
+
+
+    /**
+     * Mencatat perubahan status unit aset.
+     */
+    private function catatRiwayatStatus(
+        Aset $aset,
+        string $statusLama,
+        string $statusBaru,
+        string $keterangan
+    ): void {
+        RiwayatAset::create([
+            'kode_aset' => $aset->kode_aset,
+            'jenis_aktivitas' => 'Perubahan Status',
+            'tanggal_aktivitas' => now(),
+
+            'kondisi_sebelumnya' => $aset->kondisi_aset,
+            'kondisi_sesudahnya' => $aset->kondisi_aset,
+
+            'status_sebelumnya' => $statusLama,
+            'status_sesudahnya' => $statusBaru,
+
+            'keterangan' => $keterangan,
+        ]);
     }
 
 

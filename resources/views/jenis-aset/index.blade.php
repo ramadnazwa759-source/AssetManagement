@@ -1,222 +1,235 @@
-
 @extends('layouts.app')
 
 @section('content')
 
-@if (session('success'))
-    <div class="alert-success">
-        {{ session('success') }}
-    </div>
-@endif
+<div class="dash jns-page">
 
-@if ($errors->any())
-    <div class="alert-error">
-        @foreach ($errors->all() as $error)
-            <div>{{ $error }}</div>
-        @endforeach
-    </div>
-@endif
+    <section class="page-section">
 
-<section class="page-section">
+        {{-- HEADER --}}
+        <div class="page-top">
+            <div class="page-heading">
+                <a href="{{ route('dashboard') }}" class="back-link">
+                    <span aria-hidden="true">←</span> Kembali ke Dashboard
+                </a>
 
-    {{-- HEADER --}}
-    <div class="page-top">
-        <div class="page-heading">
-            <a href="{{ route('dashboard') }}" class="back-link">
-                ← Kembali ke Dashboard
-            </a>
+                <span class="page-eyebrow">
+                    <span class="live-dot"></span>
+                    MASTER DATA
+                </span>
 
-            <span class="page-eyebrow">MASTER DATA</span>
+                <h1>Jenis Aset</h1>
 
-            <h1>Jenis Aset</h1>
-
-            <p>
-                Kelola jenis aset yang digunakan dalam sistem Asset Management.
-            </p>
-        </div>
-
-        <div class="page-action">
-            <a href="{{ route('jenis-aset.create') }}" class="add-button">
-                <span>+</span>
-                Tambah Jenis Aset
-            </a>
-        </div>
-    </div>
-
-    {{-- INFORMASI DATA --}}
-    <div class="data-info">
-        <div class="info-left">
-            <strong>{{ $jenis->count() }}</strong>
-            <span>Jenis aset terdaftar</span>
-        </div>
-
-        <div class="info-right">
-            Data master jenis aset
-        </div>
-    </div>
-
-    {{-- TABEL --}}
-    <div class="table-card">
-        <div class="table-header">
-            <div>
-                <h3>Daftar Jenis Aset</h3>
-                <p>Daftar jenis aset yang tersimpan dalam sistem.</p>
+                <p>
+                    Kelola jenis aset yang digunakan dalam sistem Asset Management.
+                </p>
             </div>
 
-            {{-- SEARCH --}}
-            <form
-                action="{{ route('jenis-aset.index') }}"
-                method="GET"
-                class="search-form"
-            >
-                <input
-                    type="text"
-                    name="search"
-                    value="{{ request('search') }}"
-                    placeholder="Cari jenis aset..."
-                    maxlength="100"
-                >
-
-                <button
-                    type="submit"
-                    class="search-button"
-                    title="Cari"
-                >
-                    🔍
-                </button>
-            </form>
+            <div class="page-action">
+                <a href="{{ route('jenis-aset.create') }}" class="add-button">
+                    <span>+</span>
+                    Tambah Jenis Aset
+                </a>
+            </div>
         </div>
 
-        {{-- DATA JENIS ASET --}}
-        <div class="table-wrapper">
-            <table>
-                <thead>
-                    <tr>
-                        <th>No</th>
-                        <th>Kode</th>
-                        <th>Nama Jenis Aset</th>
-                        <th>Stok</th>
-                        <th>Status</th>
-                        <th>Deskripsi</th>
-                        <th>Aksi</th>
-                    </tr>
-                </thead>
+        {{-- ALERT --}}
+        @if (session('success'))
+            <div class="alert-success">
+                <span class="alert-icon">✓</span>
+                <div>{{ session('success') }}</div>
+            </div>
+        @endif
 
-                <tbody>
-                    @forelse ($jenis as $index => $item)
-                        <tr>
-                            <td>{{ $index + 1 }}</td>
+        @if ($errors->any())
+            <div class="alert-error">
+                @foreach ($errors->all() as $error)
+                    <div>{{ $error }}</div>
+                @endforeach
+            </div>
+        @endif
 
-                            <td>
-                                <span class="kode-badge">
-                                    {{ $item->id_jenis }}
-                                </span>
-                            </td>
+        {{-- INFORMASI DATA --}}
+        <div class="data-info">
+            <div class="info-left">
+                <strong>{{ $jenis->count() }}</strong>
+                <span>Jenis aset terdaftar</span>
+            </div>
 
-                            <td>
-                                <strong class="jenis-name">
-                                    {{ $item->nama_jenis }}
-                                </strong>
-                            </td>
+            <div class="info-right">
+                Data master jenis aset
+            </div>
+        </div>
 
-                            <td>
-                                <span class="jumlah">
-                                    {{ $item->stok }}
-                                </span>
-                            </td>
+        {{-- TABEL --}}
+        <div class="jns-card">
+            <div class="jns-card-heading">
+                <div>
+                    <h3>Daftar Jenis Aset</h3>
+                    <p>Daftar jenis aset yang tersimpan dalam sistem.</p>
+                </div>
 
-                            <td>
-                                @if ($item->status_jenis === 'Aktif')
-                                    <span class="status-badge active">
-                                        Aktif
-                                    </span>
-                                @else
-                                    <span class="status-badge inactive">
-                                        Nonaktif
-                                    </span>
-                                @endif
-                            </td>
+                {{-- SEARCH --}}
+                <form
+                    action="{{ route('jenis-aset.index') }}"
+                    method="GET"
+                    class="search-form"
+                >
+                    <input
+                        type="text"
+                        name="search"
+                        value="{{ request('search') }}"
+                        placeholder="Cari jenis aset..."
+                        maxlength="100"
+                    >
 
-                            <td>
-                                <span class="deskripsi-text">
-                                    {{ $item->deskripsi ?: '-' }}
-                                </span>
-                            </td>
+                    <button
+                        type="submit"
+                        class="search-button"
+                        title="Cari"
+                    >
+                        🔍
+                    </button>
+                </form>
+            </div>
 
-                            <td>
-                                <div class="action-buttons">
+            {{-- DATA JENIS ASET --}}
+            <div class="jns-card-body">
+                <div class="table-wrapper">
+                    <table class="detail-table">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Kode</th>
+                                <th>Nama Jenis Aset</th>
+                                <th>Stok</th>
+                                <th>Status</th>
+                                <th>Deskripsi</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
 
-                                    {{-- TAMBAH STOK --}}
-                                    <button
-                                        type="button"
-                                        class="stock-button"
-                                        title="Tambah Stok"
-                                        data-id="{{ $item->id_jenis }}"
-                                        data-nama="{{ $item->nama_jenis }}"
-                                        data-url="{{ route('jenis-aset.stok', $item->id_jenis) }}"
-                                        onclick="bukaModalStok(this)"
-                                        @disabled($item->status_jenis !== 'Aktif')
-                                    >
-                                        +
-                                    </button>
+                        <tbody>
+                            @forelse ($jenis as $index => $item)
+                                <tr>
+                                    <td>{{ $index + 1 }}</td>
 
-                                    {{-- EDIT JENIS ASET --}}
-                                    <a
-                                        href="{{ route('jenis-aset.edit', $item->id_jenis) }}"
-                                        class="edit-button"
-                                        title="Ubah Jenis Aset"
-                                    >
-                                        ✎
-                                    </a>
+                                    <td>
+                                        <span class="kode-badge">
+                                            {{ $item->id_jenis }}
+                                        </span>
+                                    </td>
 
-                                    {{-- UBAH STATUS --}}
-                                    <form
-                                        action="{{ route('jenis-aset.status', $item->id_jenis) }}"
-                                        method="POST"
-                                        class="status-form"
-                                    >
-                                        @csrf
-                                        @method('PATCH')
+                                    <td>
+                                        <strong class="jenis-name">
+                                            {{ $item->nama_jenis }}
+                                        </strong>
+                                    </td>
 
+                                    <td>
+                                        <span class="jumlah">
+                                            {{ $item->stok }}
+                                        </span>
+                                    </td>
+
+                                    <td>
                                         @if ($item->status_jenis === 'Aktif')
-                                            <button
-                                                type="submit"
-                                                class="status-button deactivate"
-                                                title="Nonaktifkan"
-                                            >
-                                                Nonaktif
-                                            </button>
-                                        @else
-                                            <button
-                                                type="submit"
-                                                class="status-button activate"
-                                                title="Aktifkan"
-                                            >
+                                            <span class="status-badge active">
+                                                <span class="status-dot"></span>
                                                 Aktif
-                                            </button>
+                                            </span>
+                                        @else
+                                            <span class="status-badge inactive">
+                                                <span class="status-dot"></span>
+                                                Nonaktif
+                                            </span>
                                         @endif
-                                    </form>
+                                    </td>
 
-                                </div>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="7" class="empty-data">
-                                @if (request('search'))
-                                    Jenis Aset "{{ request('search') }}"
-                                    tidak ditemukan.
-                                @else
-                                    Belum ada data jenis aset.
-                                @endif
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
+                                    <td>
+                                        <span class="deskripsi-text">
+                                            {{ $item->deskripsi ?: '-' }}
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <div class="action-buttons">
+
+                                            {{-- TAMBAH STOK --}}
+                                            <button
+                                                type="button"
+                                                class="stock-button"
+                                                title="Tambah Stok"
+                                                data-id="{{ $item->id_jenis }}"
+                                                data-nama="{{ $item->nama_jenis }}"
+                                                data-url="{{ route('jenis-aset.stok', $item->id_jenis) }}"
+                                                onclick="bukaModalStok(this)"
+                                                @disabled($item->status_jenis !== 'Aktif')
+                                            >
+                                                +
+                                            </button>
+
+                                            {{-- EDIT JENIS ASET --}}
+                                            <a
+                                                href="{{ route('jenis-aset.edit', $item->id_jenis) }}"
+                                                class="edit-button"
+                                                title="Ubah Jenis Aset"
+                                            >
+                                                ✎
+                                            </a>
+
+                                            {{-- UBAH STATUS --}}
+                                            <form
+                                                action="{{ route('jenis-aset.status', $item->id_jenis) }}"
+                                                method="POST"
+                                                class="status-form"
+                                            >
+                                                @csrf
+                                                @method('PATCH')
+
+                                                @if ($item->status_jenis === 'Aktif')
+                                                    <button
+                                                        type="submit"
+                                                        class="status-button deactivate"
+                                                        title="Nonaktifkan"
+                                                    >
+                                                        Nonaktif
+                                                    </button>
+                                                @else
+                                                    <button
+                                                        type="submit"
+                                                        class="status-button activate"
+                                                        title="Aktifkan"
+                                                    >
+                                                        Aktif
+                                                    </button>
+                                                @endif
+                                            </form>
+
+                                        </div>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="7" class="empty-data">
+                                        @if (request('search'))
+                                            Jenis Aset "{{ request('search') }}"
+                                            tidak ditemukan.
+                                        @else
+                                            Belum ada data jenis aset.
+                                        @endif
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
-    </div>
-</section>
+
+    </section>
+
+</div>
 
 {{-- MODAL TAMBAH STOK --}}
 <div
@@ -272,10 +285,13 @@
                     placeholder="Contoh: 3"
                 >
 
-                <small>
-                    Setiap unit tambahan akan dibuat sebagai data Unit Aset
-                    tersendiri dengan kode aset masing-masing.
-                </small>
+                <div class="modal-note">
+                    <span>ⓘ</span>
+                    <div>
+                        Setiap unit tambahan akan dibuat sebagai data Unit Aset
+                        tersendiri dengan kode aset masing-masing.
+                    </div>
+                </div>
             </div>
 
             <div class="modal-actions">
@@ -303,409 +319,575 @@
 
 @push('styles')
 <style>
-.page-section {
-    width: 100%;
-    max-width: 1500px;
-    margin: 20px auto 0;
-    padding: 32px 40px 60px;
+/* =====================================================
+   GLOBAL (SAMA DENGAN INDEX DATA ASET)
+===================================================== */
+
+.dash.jns-page {
+    --forest: #245b45;
+    --forest-dark: #194532;
+    --sage: #e9f2eb;
+    --mint: #d8eee1;
+    --ink: #23352c;
+    --muted: #829087;
+    --line: #e8eee9;
+
+    width: min(100% - 56px, 1380px);
+    margin: 0 auto;
+    padding: 30px 0 35px;
+    color: var(--ink);
+    font-family: 'Poppins', 'Segoe UI', sans-serif;
+}
+
+.dash.jns-page *,
+.dash.jns-page *::before,
+.dash.jns-page *::after {
     box-sizing: border-box;
 }
 
-/* HEADER */
-.page-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 30px;
-    margin-bottom: 30px;
+.dash.jns-page h1,
+.dash.jns-page h3,
+.dash.jns-page p {
+    margin: 0;
 }
 
-.page-heading {
+.dash.jns-page a {
+    -webkit-tap-highlight-color: transparent;
+}
+
+footer,
+.footer,
+.app-footer,
+.site-footer {
+    display: none !important;
+}
+
+/* =====================================================
+   ANIMASI
+===================================================== */
+
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes softPulse {
+    0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(83, 177, 122, .35); }
+    50%      { opacity: .75; box-shadow: 0 0 0 7px rgba(83, 177, 122, 0); }
+}
+
+.dash.jns-page .page-top,
+.dash.jns-page .alert-success,
+.dash.jns-page .alert-error,
+.dash.jns-page .data-info,
+.dash.jns-page .jns-card {
+    animation: fadeUp .65s ease both;
+}
+
+.dash.jns-page .data-info { animation-delay: .06s; }
+.dash.jns-page .jns-card { animation-delay: .12s; }
+
+/* =====================================================
+   HEADER (BANNER HIJAU)
+===================================================== */
+
+.dash.jns-page .page-section {
+    width: 100%;
+}
+
+.dash.jns-page .page-top {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    min-height: 205px;
+    overflow: hidden;
+    padding: 30px 46px;
+    margin-bottom: 22px;
+    border: 1px solid #d5e8d9;
+    border-radius: 23px;
+    background:
+        radial-gradient(circle at 90% 15%, rgba(255,255,255,.18), transparent 30%),
+        linear-gradient(115deg, #194c37 0%, #28674a 58%, #3c805c 100%);
+    color: #fff;
+    box-shadow: 0 12px 30px rgba(31, 91, 62, .14);
+}
+
+.dash.jns-page .page-top::after {
+    content: '';
+    position: absolute;
+    width: 180px;
+    height: 350px;
+    top: -70px;
+    right: 25%;
+    background: rgba(255,255,255,.035);
+    transform: rotate(35deg);
+}
+
+.dash.jns-page .page-heading {
+    position: relative;
+    z-index: 2;
     flex: 1;
     min-width: 0;
 }
 
-.back-link {
+.dash.jns-page .back-link {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 9px 16px;
-    background: #ffffff;
-    border: 1px solid #d8dee8;
-    border-radius: 8px;
-    color: #315b91;
+    padding: 8px 15px;
+    margin-bottom: 18px;
+    border: 1px solid rgba(255,255,255,.28);
+    border-radius: 999px;
+    background: rgba(255,255,255,.13);
+    color: #fff;
     text-decoration: none;
-    font-size: 14px;
+    font-size: 12px;
     font-weight: 600;
-    margin-bottom: 24px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-    transition: all 0.15s ease;
+    backdrop-filter: blur(6px);
+    transition: .25s ease;
 }
 
-.back-link:hover {
-    background: #f5f8fc;
-    border-color: #315b91;
-    color: #244a7c;
+.dash.jns-page .back-link:hover {
+    background: #fff;
+    color: var(--forest);
+    transform: translateX(-3px);
 }
 
-.page-eyebrow {
-    display: block;
-    margin-bottom: 6px;
-    color: #2563eb;
-    font-size: 11px;
+.dash.jns-page .page-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 8px;
+    color: #d4ead9;
+    font-size: 10px;
     font-weight: 700;
-    letter-spacing: 0.08em;
+    letter-spacing: 2px;
 }
 
-.page-heading h1 {
-    margin: 0;
-    color: #0f172a;
-    font-size: 30px;
-    line-height: 1.2;
+.dash.jns-page .live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #a9e8b9;
+    animation: softPulse 2s infinite;
+}
+
+.dash.jns-page .page-heading h1 {
+    color: #fff;
+    font-size: clamp(24px, 3vw, 34px);
     font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -.8px;
 }
 
-.page-heading p {
-    margin: 8px 0 0;
-    color: #64748b;
-    font-size: 14px;
-    line-height: 1.5;
+.dash.jns-page .page-heading p {
+    max-width: 520px;
+    margin-top: 10px;
+    color: #d8e9dd;
+    font-size: 13px;
+    line-height: 1.8;
 }
 
-/* BUTTON TAMBAH JENIS ASET */
-.page-action {
+.dash.jns-page .page-action {
+    position: relative;
+    z-index: 2;
     flex-shrink: 0;
 }
 
-.add-button {
+.dash.jns-page .add-button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    padding: 12px 18px;
-    background: #2563eb;
-    color: #ffffff;
+    min-height: 44px;
+    padding: 0 20px;
+    border: 1px solid rgba(255,255,255,.32);
+    border-radius: 12px;
+    background: #fff;
+    color: var(--forest-dark);
     text-decoration: none;
-    border-radius: 8px;
-    font-size: 14px;
-    font-weight: 600;
-    transition: 0.2s;
+    font-size: 12px;
+    font-weight: 700;
+    box-shadow: 0 8px 18px rgba(15, 42, 29, .16);
+    transition: .25s ease;
 }
 
-.add-button:hover {
-    background: #1d4ed8;
+.dash.jns-page .add-button:hover {
+    background: var(--sage);
+    transform: translateY(-2px);
 }
 
-.add-button span {
-    font-size: 20px;
+.dash.jns-page .add-button span {
+    font-size: 18px;
     line-height: 1;
 }
 
-/* INFORMASI DATA */
-.data-info {
+/* =====================================================
+   ALERT & INFO RINGKASAN
+===================================================== */
+
+.dash.jns-page .alert-success,
+.dash.jns-page .alert-error {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    padding: 17px 22px;
-    margin-bottom: 20px;
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 10px;
+    gap: 11px;
+    margin-bottom: 18px;
+    padding: 13px 18px;
+    border-radius: 13px;
+    font-size: 12px;
 }
 
-.info-left {
+.dash.jns-page .alert-success {
+    background: #e9f5ec;
+    border: 1px solid #cce5d3;
+    color: #2b6e49;
+}
+
+.dash.jns-page .alert-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #37835a;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.dash.jns-page .alert-error {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    background: #fbefed;
+    border: 1px solid #f0d8d5;
+    color: #9c4a42;
+}
+
+.dash.jns-page .data-info {
     display: flex;
     align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 20px;
+    padding: 16px 22px;
+    border: 1px solid #d2e9d7;
+    border-radius: 17px;
+    background: linear-gradient(145deg, #fff 25%, #e9f5ec);
+    box-shadow: 0 3px 12px rgba(36, 75, 49, .04);
+}
+
+.dash.jns-page .info-left {
+    display: flex;
+    align-items: baseline;
     gap: 10px;
 }
 
-.info-left strong {
-    color: #2563eb;
+.dash.jns-page .info-left strong {
+    color: #37835a;
     font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -.4px;
+}
+
+.dash.jns-page .info-left span,
+.dash.jns-page .info-right {
+    color: #68776d;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+/* =====================================================
+   KARTU & HEADER TABEL
+===================================================== */
+
+.dash.jns-page .jns-card {
+    overflow: hidden;
+    border: 1px solid #e5ede6;
+    border-radius: 17px;
+    background: #fff;
+    box-shadow: 0 4px 16px rgba(32, 67, 44, .04);
+}
+
+.dash.jns-page .jns-card-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 18px 22px;
+    border-bottom: 1px solid #edf1ed;
+    background: #fbfdfb;
+}
+
+.dash.jns-page .jns-card-heading h3 {
+    color: #34483b;
+    font-size: 15px;
     font-weight: 700;
 }
 
-.info-left span,
-.info-right {
-    color: #64748b;
-    font-size: 13px;
+.dash.jns-page .jns-card-heading p {
+    margin-top: 4px;
+    color: #929e95;
+    font-size: 11px;
+    line-height: 1.6;
 }
 
-/* TABLE CARD */
-.table-card {
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 10px;
-    overflow: hidden;
+.dash.jns-page .jns-card-body {
+    padding: 22px;
 }
 
-/* TABLE HEADER */
-.table-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 20px;
-    padding: 20px 22px;
-    border-bottom: 1px solid #e2e8f0;
-}
+/* =====================================================
+   PENCARIAN
+===================================================== */
 
-.table-header h3 {
-    margin: 0;
-    color: #0f172a;
-    font-size: 16px;
-    font-weight: 600;
-}
-
-.table-header p {
-    margin: 5px 0 0;
-    color: #64748b;
-    font-size: 13px;
-}
-
-/* SEARCH */
-.search-form {
+.dash.jns-page .search-form {
     display: flex;
     align-items: center;
     gap: 8px;
     flex-shrink: 0;
 }
 
-.search-form input {
+.dash.jns-page .search-form input {
     width: 240px;
     height: 40px;
     padding: 0 13px;
-    border: 1px solid #cbd5e1;
-    border-radius: 7px;
+    border: 1px solid #dce9df;
+    border-radius: 11px;
+    background: #fff;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 12px;
     outline: none;
-    color: #334155;
-    font-size: 13px;
-    box-sizing: border-box;
+    transition: .25s ease;
 }
 
-.search-form input:focus {
-    border-color: #2563eb;
+.dash.jns-page .search-form input:focus {
+    border-color: #6aa583;
+    box-shadow: 0 0 0 4px rgba(56, 128, 88, .12);
 }
 
-.search-button {
-    width: 40px;
-    height: 40px;
+.dash.jns-page .search-button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    width: 40px;
+    height: 40px;
     border: none;
-    border-radius: 7px;
-    background: #2563eb;
-    color: #ffffff;
+    border-radius: 11px;
+    background: var(--forest);
+    color: #fff;
+    font-size: 14px;
     cursor: pointer;
-    font-size: 15px;
-    transition: 0.2s;
+    transition: .25s ease;
 }
 
-.search-button:hover {
-    background: #1d4ed8;
+.dash.jns-page .search-button:hover {
+    background: var(--forest-dark);
 }
 
-/* TABLE */
-.table-wrapper {
+/* =====================================================
+   TABEL DATA
+===================================================== */
+
+.dash.jns-page .table-wrapper {
     width: 100%;
     overflow-x: auto;
+    border: 1px solid #e5ede6;
+    border-radius: 13px;
 }
 
-table {
+.dash.jns-page .detail-table {
     width: 100%;
     border-collapse: collapse;
-    table-layout: auto;
+    min-width: 760px;
 }
 
-thead {
-    background: #11569c;
+.dash.jns-page .detail-table thead {
+    background: var(--forest);
 }
 
-th {
-    padding: 14px 18px;
-    color: #ffffff;
+.dash.jns-page .detail-table th {
+    padding: 13px 15px;
+    color: #fff;
     text-align: left;
-    font-size: 13px;
+    font-size: 11px;
     font-weight: 600;
+    letter-spacing: .3px;
     white-space: nowrap;
 }
 
-td {
-    padding: 16px 18px;
-    border-top: 1px solid #f1f5f9;
-    color: #475569;
-    font-size: 14px;
+.dash.jns-page .detail-table td {
+    padding: 14px 15px;
+    border-top: 1px solid #edf1ed;
+    color: #526458;
+    font-size: 12px;
+    background: #fff;
     vertical-align: middle;
 }
 
-tbody tr {
-    transition: background 0.15s;
+.dash.jns-page .detail-table tbody tr {
+    transition: background .2s ease;
 }
 
-tbody tr:hover {
-    background: #f8fafc;
+.dash.jns-page .detail-table tbody tr:hover td {
+    background: #f4faf5;
 }
 
-/* KODE DAN NAMA */
-.kode-badge {
-    color: #64748b;
-    font-size: 13px;
-    font-weight: 600;
+.dash.jns-page .kode-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 8px;
+    background: var(--sage);
+    color: var(--forest);
+    font-size: 11px;
+    font-weight: 700;
     white-space: nowrap;
 }
 
-.jenis-name {
-    color: #07549f;
-    font-size: 14px;
-    font-weight: 600;
+.dash.jns-page .jenis-name {
+    color: #34483b;
+    font-size: 12px;
+    font-weight: 700;
 }
 
-/* STOK */
-.jumlah {
-    color: #334155;
-    font-size: 14px;
-    font-weight: 600;
+.dash.jns-page .jumlah {
+    color: #34483b;
+    font-size: 12px;
+    font-weight: 700;
 }
 
-/* STATUS */
-.status-badge {
+.dash.jns-page .status-badge {
     display: inline-flex;
     align-items: center;
-    padding: 5px 10px;
+    gap: 6px;
+    padding: 5px 11px;
     border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.dash.jns-page .status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.dash.jns-page .status-badge.active {
+    background: #e9f5ec;
+    color: #37835a;
+}
+
+.dash.jns-page .status-badge.inactive {
+    background: #f0f3f1;
+    color: #829087;
+}
+
+.dash.jns-page .deskripsi-text {
+    color: #68776d;
     font-size: 12px;
-    font-weight: 600;
 }
 
-.status-badge.active {
-    background: #dcfce7;
-    color: #166534;
-}
+/* =====================================================
+   TOMBOL AKSI TABEL
+===================================================== */
 
-.status-badge.inactive {
-    background: #f1f5f9;
-    color: #64748b;
-}
-
-.deskripsi-text {
-    color: #64748b;
-    font-size: 14px;
-}
-
-/* AKSI */
-.action-buttons {
+.dash.jns-page .action-buttons {
     display: flex;
     align-items: center;
     gap: 8px;
 }
 
-.status-form {
+.dash.jns-page .status-form {
     display: inline;
 }
 
-.stock-button,
-.edit-button {
-    width: 38px;
-    height: 38px;
+.dash.jns-page .stock-button,
+.dash.jns-page .edit-button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    width: 36px;
+    height: 36px;
     border: none;
-    border-radius: 7px;
+    border-radius: 10px;
     text-decoration: none;
     cursor: pointer;
-    transition: 0.2s;
-    box-sizing: border-box;
+    transition: .2s ease;
 }
 
-.stock-button {
-    background: #dbeafe;
-    color: #07549f;
-    font-size: 22px;
-    font-weight: 500;
+.dash.jns-page .stock-button {
+    background: var(--sage);
+    color: var(--forest);
+    font-size: 18px;
+    font-weight: 700;
     line-height: 1;
 }
 
-.stock-button:hover:not(:disabled) {
-    background: #bfdbfe;
+.dash.jns-page .stock-button:hover:not(:disabled) {
+    background: var(--mint);
+    color: var(--forest-dark);
     transform: translateY(-1px);
 }
 
-.stock-button:disabled {
-    opacity: 0.4;
+.dash.jns-page .stock-button:disabled {
+    opacity: .4;
     cursor: not-allowed;
 }
 
-.edit-button {
-    background: #fff3c4;
-    color: #9a6b00;
-    font-size: 17px;
+.dash.jns-page .edit-button {
+    background: #fbf3e4;
+    color: #b27b27;
+    font-size: 15px;
 }
 
-.edit-button:hover {
-    background: #fde68a;
+.dash.jns-page .edit-button:hover {
+    background: #f5e5c4;
     transform: translateY(-1px);
 }
 
-.status-button {
-    min-height: 38px;
-    padding: 0 11px;
+.dash.jns-page .status-button {
+    min-height: 36px;
+    padding: 0 12px;
     border: none;
-    border-radius: 7px;
+    border-radius: 10px;
     font-family: inherit;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 600;
     cursor: pointer;
-    transition: 0.2s;
+    transition: .2s ease;
 }
 
-.status-button.deactivate {
-    background: #fff3cd;
-    color: #946200;
+.dash.jns-page .status-button.deactivate {
+    background: #fbefed;
+    color: #bd6259;
 }
 
-.status-button.activate {
-    background: #dcfce7;
-    color: #166534;
+.dash.jns-page .status-button.activate {
+    background: #e9f5ec;
+    color: #37835a;
 }
 
-.status-button:hover {
+.dash.jns-page .status-button:hover {
     transform: translateY(-1px);
 }
 
-/* DATA KOSONG */
-.empty-data {
-    padding: 45px 20px !important;
-    color: #94a3b8;
+.dash.jns-page .empty-data {
+    padding: 36px 18px !important;
+    color: #929e95;
     text-align: center;
-    font-size: 14px;
+    font-size: 12px;
 }
 
-/* ALERT */
-.alert-success,
-.alert-error {
-    width: calc(100% - 88px);
-    max-width: 1412px;
-    margin: 18px auto 0;
-    padding: 12px 18px;
-    border-radius: 8px;
-    font-size: 14px;
-    box-sizing: border-box;
-}
+/* =====================================================
+   MODAL TAMBAH STOK
+===================================================== */
 
-.alert-success {
-    background: #f0fdf4;
-    border: 1px solid #bbf7d0;
-    color: #166534;
-}
-
-.alert-error {
-    background: #fef2f2;
-    border: 1px solid #fecaca;
-    color: #991b1b;
-}
-
-/* MODAL TAMBAH STOK */
 .modal-overlay {
     display: none;
     position: fixed;
@@ -713,9 +895,9 @@ tbody tr:hover {
     z-index: 9999;
     align-items: center;
     justify-content: center;
-    padding: 20px;
-    background: rgba(15, 23, 42, 0.45);
-    box-sizing: border-box;
+    padding: 16px;
+    background: rgba(25, 45, 35, .48);
+    backdrop-filter: blur(3px);
 }
 
 .modal-overlay.show {
@@ -724,193 +906,258 @@ tbody tr:hover {
 
 .modal-card {
     width: 100%;
-    max-width: 450px;
-    background: #ffffff;
-    border-radius: 12px;
-    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.15);
+    max-width: 440px;
     overflow: hidden;
+    border: 1px solid #e5ede6;
+    border-radius: 17px;
+    background: #fff;
+    color: #23352c;
+    font-family: 'Poppins', 'Segoe UI', sans-serif;
+    box-shadow: 0 16px 38px rgba(25, 45, 35, .18);
+    animation: fadeUp .25s ease both;
 }
 
 .modal-header {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 15px;
-    padding: 22px;
-    border-bottom: 1px solid #e2e8f0;
+    gap: 14px;
+    padding: 18px 22px;
+    border-bottom: 1px solid #edf1ed;
+    background: #fbfdfb;
 }
 
 .modal-header h3 {
     margin: 0;
-    color: #0f172a;
-    font-size: 18px;
+    color: #34483b;
+    font-size: 16px;
+    font-weight: 700;
 }
 
 .modal-header p {
-    margin: 6px 0 0;
-    color: #64748b;
-    font-size: 13px;
-    line-height: 1.5;
+    margin: 4px 0 0;
+    color: #929e95;
+    font-size: 11px;
+    line-height: 1.6;
 }
 
 .modal-close {
     flex-shrink: 0;
     border: none;
     background: transparent;
-    color: #64748b;
-    font-size: 26px;
+    color: #829087;
+    font-size: 24px;
     line-height: 1;
     cursor: pointer;
 }
 
+.modal-close:hover {
+    color: #34483b;
+}
+
 .modal-body {
-    padding: 22px;
+    padding: 20px 22px;
 }
 
 .modal-body label {
     display: block;
-    margin-bottom: 8px;
-    color: #334155;
-    font-size: 13px;
+    margin-bottom: 7px;
+    color: #34483b;
+    font-size: 12px;
     font-weight: 600;
 }
 
 .modal-body input {
     width: 100%;
     height: 42px;
-    padding: 0 12px;
-    margin-bottom: 18px;
-    border: 1px solid #cbd5e1;
-    border-radius: 7px;
+    padding: 0 13px;
+    margin-bottom: 16px;
+    border: 1px solid #dce9df;
+    border-radius: 11px;
+    background: #fbfdfb;
+    color: #23352c;
+    font-family: inherit;
+    font-size: 12px;
     outline: none;
     box-sizing: border-box;
-    color: #334155;
-    font-family: inherit;
-    font-size: 14px;
+    transition: .25s ease;
 }
 
 .modal-body input:focus {
-    border-color: #2563eb;
+    border-color: #6aa583;
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(56, 128, 88, .12);
 }
 
 .modal-body input[readonly] {
-    background: #f8fafc;
-    color: #64748b;
+    background: #f2f5f3;
+    color: #68776d;
+    cursor: not-allowed;
 }
 
-.modal-body small {
-    display: block;
-    margin-top: -8px;
-    color: #64748b;
-    font-size: 12px;
-    line-height: 1.5;
+.modal-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    border: 1px solid #d2e9d7;
+    border-radius: 12px;
+    background: #e9f5ec;
+    color: #526458;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.modal-note > span {
+    color: #37835a;
+    font-size: 14px;
+    line-height: 1.3;
 }
 
 .modal-actions {
     display: flex;
     justify-content: flex-end;
-    gap: 10px;
-    padding: 16px 22px;
-    background: #f8fafc;
-    border-top: 1px solid #e2e8f0;
+    gap: 8px;
+    padding: 15px 22px;
+    background: #fbfdfb;
+    border-top: 1px solid #edf1ed;
 }
 
 .cancel-button,
 .confirm-button {
-    padding: 10px 15px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+    padding: 0 16px;
     border: none;
-    border-radius: 7px;
+    border-radius: 11px;
     font-family: inherit;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 600;
     cursor: pointer;
+    transition: .2s ease;
 }
 
 .cancel-button {
-    background: #e2e8f0;
-    color: #334155;
+    border: 1px solid #dce9df;
+    background: #fff;
+    color: #526458;
+}
+
+.cancel-button:hover {
+    background: #e9f2eb;
+    color: #245b45;
 }
 
 .confirm-button {
-    background: #2563eb;
-    color: #ffffff;
+    background: var(--forest, #245b45);
+    color: #fff;
 }
 
 .confirm-button:hover {
-    background: #1d4ed8;
+    background: var(--forest-dark, #194532);
 }
 
 .confirm-button:disabled {
-    opacity: 0.6;
+    opacity: .6;
     cursor: wait;
 }
 
-/* RESPONSIVE */
+/* =====================================================
+   RESPONSIVE — TABLET & HP
+===================================================== */
+
 @media (max-width: 900px) {
-    .page-section {
-        padding: 70px 20px 40px;
-    }
-
-    .page-top {
+    .dash.jns-page .page-top {
         flex-direction: column;
         align-items: flex-start;
     }
 
-    .page-action {
+    .dash.jns-page .page-action {
         width: 100%;
     }
 
-    .add-button {
+    .dash.jns-page .add-button {
         width: 100%;
-        box-sizing: border-box;
     }
 
-    .table-header {
+    .dash.jns-page .jns-card-heading {
         flex-direction: column;
         align-items: flex-start;
     }
 
-    .search-form {
+    .dash.jns-page .search-form {
         width: 100%;
     }
 
-    .search-form input {
+    .dash.jns-page .search-form input {
         flex: 1;
         width: auto;
     }
+}
 
-    .data-info {
-        gap: 10px;
+@media (max-width: 720px) {
+    .dash.jns-page {
+        width: calc(100% - 30px);
+        padding-top: 20px;
+    }
+
+    .dash.jns-page .page-top {
+        min-height: 0;
+        padding: 24px 22px;
+        border-radius: 20px;
+    }
+
+    .dash.jns-page .page-heading h1 {
+        font-size: 25px;
+    }
+
+    .dash.jns-page .page-heading p {
+        font-size: 12px;
+    }
+
+    .dash.jns-page .data-info,
+    .dash.jns-page .jns-card-heading,
+    .dash.jns-page .jns-card-body {
+        padding: 18px 16px;
     }
 }
 
 @media (max-width: 600px) {
-    .page-section {
-        padding: 65px 15px 35px;
-    }
-
-    .data-info {
+    .dash.jns-page .data-info {
         flex-direction: column;
         align-items: flex-start;
-        gap: 8px;
+        gap: 6px;
     }
 
-    .info-right {
+    .dash.jns-page .info-right {
         display: none;
     }
+}
 
-    th,
-    td {
-        padding: 13px 12px;
+@media (max-width: 380px) {
+    .dash.jns-page {
+        width: calc(100% - 24px);
     }
 
-    .alert-success,
-    .alert-error {
-        width: calc(100% - 30px);
+    .dash.jns-page .page-top {
+        padding: 20px 18px;
     }
 
+    .dash.jns-page .page-heading h1 {
+        font-size: 22px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dash.jns-page *,
+    .dash.jns-page *::before,
+    .dash.jns-page *::after,
+    .modal-overlay,
     .modal-card {
-        max-width: 100%;
+        animation: none !important;
+        transition: none !important;
     }
 }
 </style>

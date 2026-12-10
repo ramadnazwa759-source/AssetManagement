@@ -21,10 +21,27 @@ class PeminjamanAset extends Model
         'catatan',
     ];
 
+    protected $casts = [
+        'tanggal_pinjam' => 'date',
+        'tanggal_pengembalian' => 'date',
+    ];
+
+    // Relasi ke detail peminjaman
     public function detailPeminjaman()
     {
         return $this->hasMany(
             DetailPeminjaman::class,
+            'id_peminjaman',
+            'id_peminjaman'
+        );
+    }
+
+    // Relasi ke data pengembalian
+    // Satu transaksi peminjaman dapat memiliki beberapa pengembalian.
+    public function pengembalian()
+    {
+        return $this->hasMany(
+            PengembalianAset::class,
             'id_peminjaman',
             'id_peminjaman'
         );

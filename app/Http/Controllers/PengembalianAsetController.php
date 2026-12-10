@@ -10,7 +10,6 @@ use App\Models\DetailPengembalian;
 use App\Models\PeminjamanAset;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Str;
 
@@ -117,13 +116,13 @@ class PengembalianAsetController extends Controller
                 'Kondisi setiap unit aset wajib ditentukan.',
 
             'unit.*.in' =>
-                'Kondisi unit aset hanya dapat dipilih Baik atau Rusak.',
+                'Kondisi unit aset harus berupa Baik, Rusak Ringan, atau Rusak Berat.',
 
             'catatan.max' =>
                 'Catatan maksimal 1000 karakter.',
         ]);
 
-        DB::transaction(function () use ($validated, $id) {
+        $pengembalianHasil = DB::transaction(function () use ($validated, $id) {
 
             // Mengunci transaksi agar tidak diproses bersamaan.
             $peminjaman = PeminjamanAset::where(
@@ -242,9 +241,7 @@ class PengembalianAsetController extends Controller
                     'id_detail_pengembalian' => 'DPR-' . strtoupper(Str::random(21)),
                     'id_pengembalian' => $pengembalian->id_pengembalian,
                     'id_aset' => $unit->kode_aset,
-                    'kondisi' => $kondisiKembali === 'Rusak'
-                        ? 'Rusak Ringan'
-                        : 'Baik',
+                    'kondisi' => $kondisiKembali,
                     'status' => 'Dikembalikan',
                 ]);
 
@@ -253,17 +250,15 @@ class PengembalianAsetController extends Controller
                     $kondisiAset = 'Baik';
                     $statusAset = 'Tersedia';
                 } else {
-                    $kondisiAset = 'Rusak Ringan';
+                    $kondisiAset = $kondisiKembali;
                     $statusAset = 'Perlu Perbaikan';
                 }
 
                 // Memperbarui kondisi dan status aset.
                 Aset::where('kode_aset', $unit->kode_aset)
                     ->update([
-                        'kondisi_aset' => $kondisiKembali,
-                        'status_aset' => $kondisiKembali === 'Baik'
-                            ? 'Tersedia'
-                            : 'Perlu Perbaikan',
+                        'kondisi_aset' => $kondisiAset,
+                        'status_aset' => $statusAset,
                     ]);
 
                 // Menandai unit peminjaman sudah dikembalikan.
@@ -323,10 +318,12 @@ class PengembalianAsetController extends Controller
              * Bagian ini perlu ditambahkan setelah struktur tabel
              * dan model RiwayatAset diketahui.
              */
+
+            return $pengembalian;
         });
 
         return redirect()
-            ->route('pengembalian.show', $id)
+            ->route('pengembalian.show', $pengembalianHasil->id_pengembalian)
             ->with(
                 'success',
                 'Pengembalian aset berhasil disimpan.'
@@ -355,12 +352,12 @@ class PengembalianAsetController extends Controller
     }
 
     public function show($id)
-{
-    $pengembalian = PengembalianAset::with([
-        'peminjaman',
-        'detailPengembalian.aset.jenis',
-    ])->findOrFail($id);
+    {
+        $pengembalian = PengembalianAset::with([
+            'peminjaman',
+            'detailPengembalian.aset.jenis',
+        ])->findOrFail($id);
 
-    return view('pengembalian.show', compact('pengembalian'));
-}
+        return view('pengembalian.show', compact('pengembalian'));
+    }
 }

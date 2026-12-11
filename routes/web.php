@@ -18,8 +18,19 @@ use App\Http\Controllers\PengembalianAsetController;
 // LOGIN
 // =====================================================
 
+// Route::get('/', [UserController::class, 'login'])
+//     ->name('auth.login');
+
+// Route::post('/login', [UserController::class, 'authenticate'])
+//     ->name('auth.authenticate');
+
+// LOGIN
+
 Route::get('/', [UserController::class, 'login'])
     ->name('auth.login');
+
+Route::get('/login', [UserController::class, 'login'])
+    ->name('login');
 
 Route::post('/login', [UserController::class, 'authenticate'])
     ->name('auth.authenticate');

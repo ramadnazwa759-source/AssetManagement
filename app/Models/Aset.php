@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Aset extends Model
 {
@@ -47,5 +48,14 @@ class Aset extends Model
             'id_lokasi',
             'id_lokasi'
         );
+    }
+
+    public function riwayatAset(): HasMany
+    {
+        return $this->hasMany(
+            RiwayatAset::class,
+            'kode_aset',
+            'kode_aset'
+        )->orderBy('tanggal_aktivitas', 'desc');
     }
 }

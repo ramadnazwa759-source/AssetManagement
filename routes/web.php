@@ -149,18 +149,28 @@ Route::middleware('asset.auth')->group(function () {
     
     // Peminjaman Aset
     Route::resource('peminjaman', PeminjamanAsetController::class)
-    ->only(['index', 'create', 'store', 'show']);
+        ->only(['index', 'create', 'store', 'show']);
 
     Route::post('/peminjaman/{id}/batal', [PeminjamanAsetController::class, 'batal'])
         ->name('peminjaman.batal');
 
     // Pengembalian Aset
-    Route::get('/{id}/create', [PengembalianAsetController::class, 'create'])
+    Route::get('/pengembalian/{id}/create', [PengembalianAsetController::class, 'create'])
         ->name('pengembalian.create');
 
-    Route::post('/{id}', [PengembalianAsetController::class, 'store'])
+    Route::post('/pengembalian/{id}', [PengembalianAsetController::class, 'store'])
         ->name('pengembalian.store');
 
     Route::get('/pengembalian/detail/{id}', [PengembalianAsetController::class, 'show'])
-    ->name('pengembalian.show');
+        ->name('pengembalian.show');
+
+    // logout
+    Route::post('/logout', function (Request $request) {
+    Auth::logout();
+
+    $request->session()->invalidate();
+    $request->session()->regenerateToken();
+
+    return redirect('/auth/login'); // atau route('login') jika route login sudah bernama 'login'
+})->middleware('auth')->name('auth.logout');
 });

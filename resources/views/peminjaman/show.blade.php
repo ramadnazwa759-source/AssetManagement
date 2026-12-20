@@ -756,16 +756,21 @@ footer,
 }
 
 .dash.dtl-page .table-wrapper {
+    display: block;
     width: 100%;
+    max-width: 100%;
     overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
     border: 1px solid #e5ede6;
     border-radius: 13px;
 }
 
 .dash.dtl-page .detail-table {
     width: 100%;
-    border-collapse: collapse;
     min-width: 580px;
+    border-collapse: collapse;
+    table-layout: auto;
 }
 
 .dash.dtl-page .detail-table thead {
@@ -883,6 +888,7 @@ footer,
     align-items: center;
     justify-content: center;
     padding: 16px;
+    overflow-y: auto;
     background: rgba(25, 45, 35, .48);
     backdrop-filter: blur(3px);
 }
@@ -894,6 +900,9 @@ footer,
 .modal-box {
     width: 100%;
     max-width: 430px;
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+    margin: auto;
     padding: 22px;
     border: 1px solid #e5ede6;
     border-radius: 17px;

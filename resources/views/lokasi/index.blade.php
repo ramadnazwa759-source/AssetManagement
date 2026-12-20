@@ -920,16 +920,21 @@ footer,
 ===================================================== */
 
 .dash.lok-page .table-wrapper {
+    display: block;
     width: 100%;
+    max-width: 100%;
     overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
     border: 1px solid #e5ede6;
     border-radius: 13px;
 }
 
 .dash.lok-page .detail-table {
     width: 100%;
-    border-collapse: collapse;
     min-width: 650px;
+    border-collapse: collapse;
+    table-layout: auto;
 }
 
 .dash.lok-page .detail-table thead {

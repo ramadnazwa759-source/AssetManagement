@@ -253,6 +253,7 @@ class AsetController extends Controller
         $aset = Aset::with([
             'jenis.subKategori.kategori',
             'lokasi',
+            'riwayatAset',
         ])->findOrFail($id);
 
         $lokasi = LokasiAset::orderBy('nama_lokasi')->get();

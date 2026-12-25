@@ -40,6 +40,7 @@ class PeminjamanAsetController extends Controller
                 'nullable',
                 Rule::in([
                     'Dipinjam',
+                    'Sebagian Dikembalikan',
                     'Dikembalikan',
                     'Dibatalkan',
                 ]),
@@ -404,11 +405,12 @@ class PeminjamanAsetController extends Controller
     /**
      * Menampilkan detail transaksi peminjaman.
      */
-    public function show(string $id)
+        public function show($id)
     {
         $peminjaman = PeminjamanAset::with([
             'detailPeminjaman.jenis',
             'detailPeminjaman.detailUnit.aset',
+            'pengembalian.detailPengembalian.aset',
         ])->findOrFail($id);
 
         return view(

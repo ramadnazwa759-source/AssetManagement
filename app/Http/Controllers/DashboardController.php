@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Aset;
 use App\Models\SubKategoriAset;
 use App\Models\User;
+use App\Models\PeminjamanAset;
+use App\Models\PengembalianAset;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
@@ -60,6 +62,96 @@ class DashboardController extends Controller
             'Perlu Perbaikan'
         )->count();
 
+        /*
+        |--------------------------------------------------------------------------
+        | RIWAYAT PERGERAKAN ASET
+        |--------------------------------------------------------------------------
+        */
+
+        // Riwayat peminjaman
+        $riwayatPinjam = PeminjamanAset::with([
+            'detailPeminjaman.jenis',
+            'detailPeminjaman.detailUnit.aset',
+        ])
+            ->get()
+            ->flatMap(function ($peminjaman) {
+
+                return $peminjaman->detailPeminjaman
+                    ->flatMap(function ($detail) use ($peminjaman) {
+
+                        return $detail->detailUnit->map(function ($unit) use ($peminjaman, $detail) {
+
+                            return [
+                                'kode_aset' => $unit->kode_aset ?? '-',
+
+                                'nama_aset' => $unit->aset?->nama_aset
+                                    ?? $detail->jenis?->nama_jenis
+                                    ?? 'Aset Terdaftar',
+
+                                'jenis_pergerakan' => 'Peminjaman Aset',
+
+                                'nama_peminjam' => $peminjaman->nama_peminjam ?? '-',
+
+                                'tanggal' => $peminjaman->tanggal_pinjam
+                                    ? $peminjaman->tanggal_pinjam->format('Y-m-d')
+                                    : null,
+
+                                'tanggal_sort' => $peminjaman->tanggal_pinjam
+                                    ? $peminjaman->tanggal_pinjam->timestamp
+                                    : 0,
+
+                                'status' => $unit->status_unit ?? 'Dipinjam',
+
+                                'tipe' => 'peminjaman',
+                            ];
+                        });
+                    });
+            });
+
+        // Riwayat pengembalian
+        $riwayatKembali = PengembalianAset::with([
+            'peminjaman',
+            'detailPengembalian.aset',
+        ])
+            ->get()
+            ->flatMap(function ($pengembalian) {
+
+                return $pengembalian->detailPengembalian
+                    ->map(function ($detail) use ($pengembalian) {
+
+                        return [
+                            'kode_aset' => $detail->aset?->kode_aset ?? '-',
+
+                            'nama_aset' => $detail->aset?->nama_aset
+                                ?? 'Aset Terdaftar',
+
+                            'jenis_pergerakan' => 'Pengembalian Aset',
+
+                            'nama_peminjam' => $pengembalian->peminjaman?->nama_peminjam
+                                ?? '-',
+
+                            'tanggal' => $pengembalian->tanggal_pengembalian
+                                ? $pengembalian->tanggal_pengembalian->format('Y-m-d')
+                                : null,
+
+                            'tanggal_sort' => $pengembalian->tanggal_pengembalian
+                                ? $pengembalian->tanggal_pengembalian->timestamp
+                                : 0,
+
+                            'status' => 'Dikembalikan',
+
+                            'tipe' => 'pengembalian',
+                        ];
+                    });
+            });
+
+        // Gabungkan dan urutkan berdasarkan tanggal terbaru
+        $riwayatPeminjaman = $riwayatPinjam
+            ->concat($riwayatKembali)
+            ->sortByDesc('tanggal_sort')
+            ->take(6)
+            ->values();
+
         return view(
             'dashboard.index',
             compact(
@@ -67,7 +159,8 @@ class DashboardController extends Controller
                 'totalAset',
                 'asetTersedia',
                 'asetDipinjam',
-                'perluPerbaikan'
+                'perluPerbaikan',
+                'riwayatPeminjaman'
             )
         );
     }

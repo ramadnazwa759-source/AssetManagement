@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Models\Aset;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
-use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class AmAstTest extends TestCase
@@ -14,6 +13,7 @@ class AmAstTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
         $this->withoutVite();
     }
 
@@ -36,8 +36,9 @@ class AmAstTest extends TestCase
         $response = $this->withSession($this->sesiAdmin())
             ->get(route('aset.index'));
 
-        $response->assertStatus(200);
+        $response->assertOk();
         $response->assertViewIs('data-aset.index');
+        $response->assertViewHas('aset');
     }
 
     /**
@@ -51,7 +52,8 @@ class AmAstTest extends TestCase
         $response = $this->withSession($this->sesiAdmin())
             ->get(route('aset.index'));
 
-        $response->assertStatus(200);
+        $response->assertOk();
+
         $response->assertViewHas('aset', function ($aset) {
             return $aset->isEmpty();
         });
@@ -61,15 +63,13 @@ class AmAstTest extends TestCase
      * TC-AM-AST-003
      * Lokasi aset telah dihapus.
      *
-     * CATATAN:
-     * Migration menggunakan cascadeOnDelete().
-     * Penghapusan lokasi akan menghapus aset terkait.
-     * Skenario aset tetap tampil belum didukung.
+     * Membutuhkan perubahan foreign key lokasi agar aset
+     * tidak ikut terhapus ketika lokasi dihapus.
      */
     public function test_lokasi_aset_dihapus(): void
     {
         $this->markTestSkipped(
-            'Skenario belum didukung karena foreign key lokasi menggunakan cascadeOnDelete().'
+            'Menunggu penyesuaian migration dan relasi lokasi agar aset tetap tersimpan ketika lokasi dihapus.'
         );
     }
 
@@ -79,17 +79,18 @@ class AmAstTest extends TestCase
      */
     public function test_admin_dapat_memuat_ulang_daftar_aset(): void
     {
-        $sessionData = $this->sesiAdmin();
-
-        $responsePertama = $this->withSession($sessionData)
+        $responsePertama = $this->withSession($this->sesiAdmin())
             ->get(route('aset.index'));
 
-        $responseKedua = $this->withSession($sessionData)
+        $responsePertama->assertOk();
+        $responsePertama->assertViewHas('aset');
+
+        $responseKedua = $this->withSession($this->sesiAdmin())
             ->get(route('aset.index'));
 
-        $responsePertama->assertStatus(200);
-        $responseKedua->assertStatus(200);
+        $responseKedua->assertOk();
         $responseKedua->assertViewIs('data-aset.index');
+        $responseKedua->assertViewHas('aset');
     }
 
     /**
@@ -107,23 +108,25 @@ class AmAstTest extends TestCase
      * TC-AM-AST-006
      * Sistem gagal memuat data aset.
      *
-     * Belum ada penanganan error khusus pada index().
+     * Membutuhkan penanganan error pada controller.
      */
     public function test_gagal_memuat_data_aset(): void
     {
         $this->markTestSkipped(
-            'Controller index() belum memiliki penanganan error dan pesan gagal memuat data.'
+            'Menunggu penanganan kegagalan pengambilan data pada AsetController.'
         );
     }
 
     /**
      * TC-AM-AST-007
      * Informasi relasi aset gagal dimuat.
+     *
+     * Membutuhkan penanganan kegagalan relasi pada controller.
      */
     public function test_gagal_memuat_informasi_relasi_aset(): void
     {
         $this->markTestSkipped(
-            'Controller belum menyediakan penanganan khusus untuk kegagalan pemuatan relasi.'
+            'Menunggu penanganan kegagalan pemuatan relasi pada AsetController.'
         );
     }
 
@@ -133,14 +136,17 @@ class AmAstTest extends TestCase
      */
     public function test_admin_dapat_mencari_dan_memfilter_data_aset(): void
     {
+        $kataKunci = 'Helm';
+
         $response = $this->withSession($this->sesiAdmin())
             ->get(route('aset.index', [
-                'search' => 'Helm',
+                'search' => $kataKunci,
             ]));
 
-        $response->assertStatus(200);
+        $response->assertOk();
         $response->assertViewIs('data-aset.index');
-        $response->assertViewHas('search', 'Helm');
+        $response->assertViewHas('aset');
+        $response->assertViewHas('search', $kataKunci);
     }
 
     /**
@@ -154,7 +160,7 @@ class AmAstTest extends TestCase
                 'search' => 'ASET-TIDAK-DITEMUKAN-999',
             ]));
 
-        $response->assertStatus(200);
+        $response->assertOk();
 
         $response->assertViewHas('aset', function ($aset) {
             return $aset->isEmpty();
@@ -170,29 +176,35 @@ class AmAstTest extends TestCase
         $response = $this->withSession($this->sesiAdmin())
             ->get(route('aset.index'));
 
-        $response->assertStatus(200);
-        $response->assertViewHas('aset');
+        $response->assertOk();
+        $response->assertViewHas('aset', function ($aset) {
+            return $aset->count() >= 0;
+        });
     }
 
     /**
      * TC-AM-AST-011
      * Koneksi database gagal saat pencarian aset.
+     *
+     * Membutuhkan penanganan error database pada controller.
      */
     public function test_koneksi_database_gagal_saat_pencarian_aset(): void
     {
         $this->markTestSkipped(
-            'Controller index() belum menangani kegagalan koneksi database.'
+            'Menunggu penanganan kegagalan koneksi database pada AsetController.'
         );
     }
 
     /**
      * TC-AM-AST-012
      * Kesalahan pemrosesan pencarian aset.
+     *
+     * Membutuhkan penanganan error pencarian pada controller.
      */
     public function test_kesalahan_pemrosesan_pencarian_aset(): void
     {
         $this->markTestSkipped(
-            'Controller belum menyediakan pesan kesalahan dan permintaan mencoba kembali.'
+            'Menunggu penanganan kesalahan pemrosesan pencarian pada AsetController.'
         );
     }
 
@@ -202,9 +214,22 @@ class AmAstTest extends TestCase
      */
     public function test_admin_dapat_melihat_detail_unit_aset(): void
     {
-        $this->markTestSkipped(
-            'Perlu data relasi jenis dan lokasi serta transaksi untuk menguji detail secara lengkap.'
-        );
+        $aset = Aset::query()->first();
+
+        if (!$aset) {
+            $this->markTestSkipped(
+                'Belum ada data aset untuk menguji halaman detail.'
+            );
+        }
+
+        $response = $this->withSession($this->sesiAdmin())
+            ->get(route('aset.show', [
+                'kode_aset' => $aset->kode_aset,
+            ]));
+
+        $response->assertOk();
+        $response->assertViewIs('data-aset.show');
+        $response->assertViewHas('aset');
     }
 
     /**
@@ -224,55 +249,65 @@ class AmAstTest extends TestCase
     /**
      * TC-AM-AST-015
      * Informasi aset tidak lengkap.
+     *
+     * Membutuhkan data aset dengan relasi yang kosong.
      */
     public function test_detail_aset_dengan_informasi_kosong(): void
     {
         $this->markTestSkipped(
-            'Perlu data relasi jenis dan lokasi untuk membuat data aset yang valid.'
+            'Menunggu kepastian struktur nullable pada kolom relasi dan data aset.'
         );
     }
 
     /**
      * TC-AM-AST-016
      * Gagal memuat detail aset.
+     *
+     * Membutuhkan penanganan error pada method show().
      */
     public function test_gagal_memuat_detail_aset(): void
     {
         $this->markTestSkipped(
-            'Controller show() belum memiliki penanganan error khusus.'
+            'Menunggu penanganan kegagalan pemuatan detail pada AsetController.'
         );
     }
 
     /**
      * TC-AM-AST-017
      * Server tidak merespons saat membuka detail aset.
+     *
+     * Membutuhkan mekanisme penanganan error pada controller.
      */
     public function test_server_tidak_merespons_saat_membuka_detail_aset(): void
     {
         $this->markTestSkipped(
-            'Belum ada mekanisme penanganan server tidak merespons pada controller.'
+            'Menunggu mekanisme penanganan kegagalan server pada AsetController.'
         );
     }
 
     /**
      * TC-AM-AST-018
      * Admin memperbarui informasi unit aset.
+     *
+     * Membutuhkan data relasi dan kepastian field update.
      */
     public function test_admin_dapat_memperbarui_informasi_aset(): void
     {
         $this->markTestSkipped(
-            'Perlu data jenis dan lokasi untuk membuat aset valid sebelum diperbarui.'
+            'Menunggu kepastian data wajib dan field yang diperbolehkan untuk diperbarui.'
         );
     }
 
     /**
      * TC-AM-AST-019
      * Admin menyimpan perubahan dengan data wajib kosong.
+     *
+     * Membutuhkan kepastian aturan validasi update().
      */
     public function test_admin_gagal_memperbarui_aset_jika_data_wajib_kosong(): void
     {
         $this->markTestSkipped(
-            'Perlu data jenis dan lokasi untuk menguji validasi update secara lengkap.'
+            'Menunggu kepastian aturan validasi pada AsetController.'
         );
     }
 
@@ -280,34 +315,38 @@ class AmAstTest extends TestCase
      * TC-AM-AST-020
      * Admin membatalkan perubahan unit aset.
      *
-     * Pembatalan dilakukan dengan tidak mengirimkan request update.
+     * Pembatalan dilakukan tanpa mengirim request update.
      */
     public function test_perubahan_aset_tidak_tersimpan_jika_dibatalkan(): void
     {
         $this->markTestSkipped(
-            'Perlu data aset valid untuk membandingkan data sebelum dan sesudah pembatalan.'
+            'Menunggu data aset valid untuk membandingkan data sebelum dan sesudah pembatalan.'
         );
     }
 
     /**
      * TC-AM-AST-021
      * Sistem gagal menyimpan perubahan aset.
+     *
+     * Membutuhkan penanganan kegagalan penyimpanan pada controller.
      */
     public function test_gagal_menyimpan_perubahan_aset(): void
     {
         $this->markTestSkipped(
-            'Controller update() melempar ulang exception dan belum menampilkan pesan gagal menyimpan.'
+            'Menunggu penanganan kegagalan penyimpanan pada AsetController.'
         );
     }
 
     /**
      * TC-AM-AST-022
      * Koneksi terputus saat menyimpan perubahan aset.
+     *
+     * Membutuhkan penanganan kondisi koneksi terputus pada controller.
      */
     public function test_koneksi_terputus_saat_menyimpan_perubahan_aset(): void
     {
         $this->markTestSkipped(
-            'Belum ada penanganan kondisi perubahan belum dapat dipastikan tersimpan.'
+            'Menunggu penanganan kondisi koneksi terputus pada AsetController.'
         );
     }
 }

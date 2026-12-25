@@ -16,7 +16,6 @@ class LokasiAsetController extends Controller
     {
         $search = trim((string) $request->input('search', ''));
 
-        // VR-AM-LOK-016
         // Panjang kata kunci pencarian maksimal 100 karakter.
         if (mb_strlen($search) > 100) {
             $search = mb_substr($search, 0, 100);
@@ -24,7 +23,7 @@ class LokasiAsetController extends Controller
 
         $query = LokasiAset::query();
 
-        // VR-AM-LOK-002
+      
         // Data hanya diambil dari database.
         if ($search !== '') {
             $query->where(
@@ -87,7 +86,7 @@ class LokasiAsetController extends Controller
     {
         // Trim terlebih dahulu sebelum validasi.
         $namaLokasi = trim(
-            (string) $request->input('nama_lokasi')
+            (string) $request->input('nama_lokasi') 
         );
 
         $request->merge([
@@ -95,7 +94,7 @@ class LokasiAsetController extends Controller
         ]);
 
         $request->validate([
-            // VR-AM-LOK-003
+            
             'nama_lokasi' => [
                 'required',
                 'string',
@@ -135,10 +134,7 @@ class LokasiAsetController extends Controller
         /*
          * Membuat ID lokasi otomatis dengan format:
          *
-         * LOK-001
-         * LOK-002
-         * LOK-003
-         * dan seterusnya.
+        
          *
          * Nomor berikutnya diambil dari ID lokasi
          * terbesar yang sudah tersimpan.
@@ -190,7 +186,7 @@ class LokasiAsetController extends Controller
      */
     public function show($id)
     {
-        // VR-AM-LOK-020
+     
         $lokasi = LokasiAset::findOrFail($id);
 
         return view(
@@ -204,7 +200,7 @@ class LokasiAsetController extends Controller
      */
     public function edit($id)
     {
-        // VR-AM-LOK-011
+    
         $lokasi = LokasiAset::findOrFail($id);
 
         return view(
@@ -218,7 +214,7 @@ class LokasiAsetController extends Controller
      */
     public function update(Request $request, $id)
     {
-        // VR-AM-LOK-011
+      
         // Pastikan lokasi yang akan diubah masih tersedia.
         $lokasi = LokasiAset::findOrFail($id);
 
@@ -231,7 +227,7 @@ class LokasiAsetController extends Controller
         ]);
 
         $request->validate([
-            // VR-AM-LOK-012
+           
             'nama_lokasi' => [
                 'required',
                 'string',
@@ -239,7 +235,7 @@ class LokasiAsetController extends Controller
                 'max:100',
                 'regex:/[\pL\pN]/u',
 
-                // VR-AM-LOK-013
+        
                 // Lokasi yang sedang diedit dikecualikan
                 // dari pemeriksaan unique.
                 Rule::unique(
@@ -293,7 +289,7 @@ class LokasiAsetController extends Controller
      */
     public function destroy($id)
     {
-        // VR-AM-LOK-020
+       
         $lokasi = LokasiAset::findOrFail($id);
 
         /*
@@ -305,10 +301,7 @@ class LokasiAsetController extends Controller
          * - delete() terhadap data lain
          *
          * Data Aset harus tetap dipertahankan sesuai:
-         * BR-AM-LOK-016
-         * BR-AM-LOK-017
-         * VR-AM-LOK-021
-         * VR-AM-LOK-023
+         
          */
 
         DB::transaction(function () use ($lokasi) {

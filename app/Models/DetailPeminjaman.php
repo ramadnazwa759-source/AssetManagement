@@ -16,6 +16,12 @@ class DetailPeminjaman extends Model
     protected $keyType = 'int';
 
     protected $fillable = [
+
+        'id_detail_peminjaman',
+        'id_peminjaman',
+        'id_jenis',
+        'jumlah_pinjam',
+
     'id_peminjaman',
     'id_jenis',
     'jumlah_pinjam',

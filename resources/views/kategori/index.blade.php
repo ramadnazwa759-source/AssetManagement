@@ -3,7 +3,45 @@
 
 @section('content')
 
+@if (session('success'))
+
+    <div class="alert-success">
+
+        ✓ {{ session('success') }}
+
+    </div>
+
+@endif
+
+<section class="page-section">
+
+
+    <div class="page-top">
+
+        <div class="page-heading">
+
+            <a href="{{ route('dashboard') }}" class="back-link">
+
+                ← Kembali ke Dashboard
+
+            </a>
+
+            <span class="page-eyebrow">
+
+                MASTER DATA
+
+            </span>
+
+            <h1>Kategori Aset</h1>
+
+            <p>
+
+                Kelola kategori aset yang digunakan dalam sistem Asset Management.
+
+            </p>
+
 <div class="dash">
+
 
     @if (session('success'))
         <div class="alert-success">

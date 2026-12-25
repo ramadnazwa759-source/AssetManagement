@@ -133,9 +133,15 @@
                     @error('id_lokasi')
                         <small class="input-error">{{ $message }}</small>
                     @else
-                        <small>
-                            Pilih lokasi tempat unit aset disimpan atau digunakan.
-                        </small>
+                        @if (is_null($aset->id_lokasi))
+                            <small class="field-warning">
+                                Lokasi sebelumnya sudah tidak tersedia. Silakan pilih lokasi baru untuk unit aset ini.
+                            </small>
+                        @else
+                            <small>
+                                Pilih lokasi tempat unit aset disimpan atau digunakan.
+                            </small>
+                        @endif
                     @enderror
                 </div>
 

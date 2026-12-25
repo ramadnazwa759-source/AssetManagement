@@ -58,6 +58,13 @@
             </div>
         @endif
 
+        @if (session('error'))
+            <div class="alert-error">
+                <span class="alert-icon">!</span>
+                <div>{{ session('error') }}</div>
+            </div>
+        @endif
+
         {{-- =====================================================
             INFORMASI DATA
         ===================================================== --}}
@@ -777,6 +784,19 @@ footer,
     border-radius: 13px;
     background: #e9f5ec;
     color: #2b6e49;
+    font-size: 12px;
+}
+
+.dash.lok-page .alert-error {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin-bottom: 18px;
+    padding: 13px 18px;
+    border: 1px solid #f0d8d5;
+    border-radius: 13px;
+    background: #fbefed;
+    color: #9c4a42;
     font-size: 12px;
 }
 

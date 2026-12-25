@@ -242,7 +242,7 @@
                                 </td>
 
                                 <td data-label="Lokasi">
-                                    {{ $item->lokasi->nama_lokasi ?? '-' }}
+                                    {{ $item->lokasi->nama_lokasi ?? 'Lokasi Tidak Diketahui' }}
                                 </td>
 
                                 <td data-label="Tanggal Beli">

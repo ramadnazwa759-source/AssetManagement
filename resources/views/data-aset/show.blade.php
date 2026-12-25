@@ -119,7 +119,7 @@
             <div class="detail-item">
                 <span class="detail-label">Lokasi Aset</span>
                 <span class="detail-value">
-                    {{ $aset->lokasi->nama_lokasi ?? 'Belum ditentukan' }}
+                    {{ $aset->lokasi?->nama_lokasi ?? 'Lokasi Tidak Ditemukan' }}
                 </span>
             </div>
 

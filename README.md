@@ -16,14 +16,16 @@ Sistem Informasi Manajemen Aset merupakan aplikasi berbasis web yang digunakan u
 ## Instalasi dan Konfigurasi
 
 1. Clone repository proyek dan masuk ke direktori proyek.
-2. Jalankan perintah:
+2. Buat database MySQL dengan nama `asset_management`.
+3. Jalankan perintah:
 
    ```bash
    composer setup
    ```
 
-3. Buat database MySQL dengan nama `asset_management`.
-4. Sesuaikan konfigurasi database pada file `.env`:
+   Perintah ini akan memasang dependency, membuat file `.env` dari `.env.example` jika belum tersedia, membuat `APP_KEY`, menjalankan migration, serta memasang dan membangun dependency frontend.
+
+4. Sesuaikan konfigurasi database pada file `.env` jika diperlukan:
 
    ```env
    DB_CONNECTION=mysql
@@ -34,19 +36,13 @@ Sistem Informasi Manajemen Aset merupakan aplikasi berbasis web yang digunakan u
    DB_PASSWORD=
    ```
 
-5. Jalankan migration:
-
-   ```bash
-   php artisan migrate
-   ```
-
-6. Jalankan aplikasi:
+5. Jalankan aplikasi:
 
    ```bash
    php artisan serve
    ```
 
-7. Buka alamat `http://localhost:8000` melalui browser.
+6. Buka alamat `http://localhost:8000` melalui browser.
 
 ## Konfigurasi Database Testing
 

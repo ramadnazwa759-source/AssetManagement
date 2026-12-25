@@ -29,18 +29,12 @@ class DAmDashTest extends TestCase
     }
 
     /**
-     * TC-AM-DASH-001
-     * Menampilkan ringkasan dashboard sesuai data aset.
+     * Menyiapkan data kategori, subkategori, dan jenis aset.
      */
-    public function test_dashboard_menampilkan_ringkasan_sesuai_data_aset(): void
+    private function buatDataSubkategori(): void
     {
-        $this->withoutVite();
-
-        $this->loginAsAdmin();
-
         $now = now();
 
-        // Data kategori
         DB::table('kategori_aset')->insert([
             'id_kategori' => 'KAT-001',
             'nama_kategori' => 'Peralatan',
@@ -48,7 +42,61 @@ class DAmDashTest extends TestCase
             'updated_at' => $now,
         ]);
 
-        // Data subkategori
+        DB::table('sub_kategori_aset')->insert([
+            [
+                'id_sub_kategori' => 'SUB-001',
+                'id_kategori' => 'KAT-001',
+                'nama_sub_kategori' => 'Peralatan Camping',
+                'created_at' => $now,
+                'updated_at' => $now,
+            ],
+            [
+                'id_sub_kategori' => 'SUB-002',
+                'id_kategori' => 'KAT-001',
+                'nama_sub_kategori' => 'Peralatan Rafting',
+                'created_at' => $now,
+                'updated_at' => $now,
+            ],
+        ]);
+
+        DB::table('jenis_aset')->insert([
+            [
+                'id_jenis' => 'JA-001',
+                'id_sub_kategori_aset' => 'SUB-001',
+                'nama_jenis' => 'Tenda',
+                'stok' => 3,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ],
+            [
+                'id_jenis' => 'JA-002',
+                'id_sub_kategori_aset' => 'SUB-002',
+                'nama_jenis' => 'Pelampung',
+                'stok' => 5,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ],
+        ]);
+    }
+
+    /**
+     * TC-AM-DASH-001
+     * Menampilkan ringkasan dashboard sesuai data aset.
+     */
+    public function test_dashboard_menampilkan_ringkasan_sesuai_data_aset(): void
+    {
+        $this->withoutVite();
+        $this->loginAsAdmin();
+
+        $now = now();
+
+        DB::table('kategori_aset')->insert([
+            'id_kategori' => 'KAT-001',
+            'nama_kategori' => 'Peralatan',
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]);
+
         DB::table('sub_kategori_aset')->insert([
             'id_sub_kategori' => 'SUB-001',
             'id_kategori' => 'KAT-001',
@@ -57,7 +105,6 @@ class DAmDashTest extends TestCase
             'updated_at' => $now,
         ]);
 
-        // Data jenis aset
         DB::table('jenis_aset')->insert([
             'id_jenis' => 'JA-001',
             'id_sub_kategori_aset' => 'SUB-001',
@@ -67,7 +114,6 @@ class DAmDashTest extends TestCase
             'updated_at' => $now,
         ]);
 
-        // Data lokasi
         DB::table('lokasi_aset')->insert([
             'id_lokasi' => 'LOK-001',
             'nama_lokasi' => 'Gudang Utama',
@@ -75,7 +121,6 @@ class DAmDashTest extends TestCase
             'updated_at' => $now,
         ]);
 
-        // Data aset
         DB::table('aset')->insert([
             [
                 'kode_aset' => 'AS-001',
@@ -110,14 +155,11 @@ class DAmDashTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertViewIs('dashboard.index');
-
-        // Memastikan ringkasan ditampilkan
         $response->assertSee('Total Aset');
         $response->assertSee('Tersedia');
         $response->assertSee('Dipinjam');
         $response->assertSee('Perlu Perbaikan');
 
-        // Memastikan jumlah aset sesuai data
         $response->assertViewHas('totalAset', 3);
         $response->assertViewHas('asetTersedia', 1);
         $response->assertViewHas('asetDipinjam', 1);
@@ -131,21 +173,17 @@ class DAmDashTest extends TestCase
     public function test_dashboard_menampilkan_menu_navigasi(): void
     {
         $this->withoutVite();
-
         $this->loginAsAdmin();
 
         $response = $this->get(route('dashboard'));
 
         $response->assertStatus(200);
-
-        // Memastikan nama menu ditampilkan
         $response->assertSee('Data Aset');
         $response->assertSee('Kategori');
         $response->assertSee('Jenis Aset');
         $response->assertSee('Lokasi Aset');
         $response->assertSee('Peminjaman');
 
-        // Memastikan tautan navigasi tersedia
         $response->assertSee(route('aset.index'), false);
         $response->assertSee(route('kategori.index'), false);
         $response->assertSee(route('jenis-aset.index'), false);
@@ -160,7 +198,6 @@ class DAmDashTest extends TestCase
     public function test_dashboard_tetap_ditampilkan_ketika_belum_ada_data_aset(): void
     {
         $this->withoutVite();
-
         $this->loginAsAdmin();
 
         $response = $this->get(route('dashboard'));
@@ -168,13 +205,107 @@ class DAmDashTest extends TestCase
         $response->assertStatus(200);
         $response->assertViewIs('dashboard.index');
 
-        // Memastikan seluruh jumlah aset bernilai nol
         $response->assertViewHas('totalAset', 0);
         $response->assertViewHas('asetTersedia', 0);
         $response->assertViewHas('asetDipinjam', 0);
         $response->assertViewHas('perluPerbaikan', 0);
 
-        // Memastikan tampilan kosong subkategori muncul
         $response->assertSee('Belum ada data subkategori aset.');
+    }
+
+    /**
+     * TC-AM-DASH-004
+     * Melihat jenis aset berdasarkan subkategori.
+     */
+    public function test_dashboard_menampilkan_jenis_aset_berdasarkan_subkategori(): void
+    {
+        $this->withoutVite();
+        $this->loginAsAdmin();
+        $this->buatDataSubkategori();
+
+        $response = $this->get(route('dashboard'));
+
+        $response->assertStatus(200);
+        $response->assertSee('Peralatan Camping');
+        $response->assertSee('Tenda');
+    }
+
+    /**
+     * TC-AM-DASH-005
+     * Berpindah antar subkategori menampilkan jenis aset yang berbeda.
+     */
+    public function test_dashboard_menampilkan_jenis_aset_yang_sesuai_antar_subkategori(): void
+    {
+        $this->withoutVite();
+        $this->loginAsAdmin();
+        $this->buatDataSubkategori();
+
+        $response = $this->get(route('dashboard'));
+
+        $response->assertStatus(200);
+
+        // Memastikan setiap jenis aset tampil bersama subkategorinya.
+        $response->assertSee('Peralatan Camping');
+        $response->assertSee('Tenda');
+        $response->assertSee('Peralatan Rafting');
+        $response->assertSee('Pelampung');
+    }
+
+    /**
+     * TC-AM-DASH-006
+     * Memilih subkategori yang belum memiliki jenis aset.
+     */
+    public function test_dashboard_menampilkan_kondisi_kosong_jika_subkategori_belum_memiliki_jenis_aset(): void
+    {
+        $this->withoutVite();
+        $this->loginAsAdmin();
+
+        $now = now();
+
+        DB::table('kategori_aset')->insert([
+            'id_kategori' => 'KAT-001',
+            'nama_kategori' => 'Peralatan',
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]);
+
+        DB::table('sub_kategori_aset')->insert([
+            [
+                'id_sub_kategori' => 'SUB-001',
+                'id_kategori' => 'KAT-001',
+                'nama_sub_kategori' => 'Peralatan Camping',
+                'created_at' => $now,
+                'updated_at' => $now,
+            ],
+            [
+                'id_sub_kategori' => 'SUB-002',
+                'id_kategori' => 'KAT-001',
+                'nama_sub_kategori' => 'Peralatan Rafting',
+                'created_at' => $now,
+                'updated_at' => $now,
+            ],
+        ]);
+
+        DB::table('jenis_aset')->insert([
+            'id_jenis' => 'JA-001',
+            'id_sub_kategori_aset' => 'SUB-001',
+            'nama_jenis' => 'Tenda',
+            'stok' => 3,
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]);
+
+        $response = $this->get(route('dashboard'));
+
+        $response->assertStatus(200);
+
+        // Jenis aset hanya dimiliki subkategori camping.
+        $response->assertSee('Peralatan Camping');
+        $response->assertSee('Tenda');
+
+        // Subkategori rafting tidak boleh menampilkan jenis aset milik camping.
+        $response->assertSee('Peralatan Rafting');
+        $response->assertSee('Belum ada jenis aset.');
+        $response->assertDontSee('Pelampung');
     }
 }

@@ -137,25 +137,28 @@
                 <div class="sub-grid">
                     @foreach ($subs as $item)
                         @php
-                            $namaSub = $item->nama_subkategori ?? $item->nama ?? '-';
+                            $namaSub = $item->nama_sub_kategori ?? '-';
                         @endphp
 
-                        <a href="#" class="sub-item">
-                            <span class="sub-avatar">
-                                @if (!empty($item->gambar))
-                                    <img
-                                        src="{{ asset('storage/' . $item->gambar) }}"
-                                        alt="{{ $namaSub }}"
-                                    >
-                                @else
-                                    <span class="sub-initial">
-                                        {{ strtoupper(substr($namaSub, 0, 1)) }}
-                                    </span>
-                                @endif
+                                            <a href="#" class="sub-item">
+                        <span class="sub-avatar">
+                            <span class="sub-initial">
+                                {{ strtoupper(substr($item->nama_sub_kategori, 0, 1)) }}
                             </span>
+                        </span>
 
-                            <span class="sub-name">{{ $namaSub }}</span>
-                        </a>
+                        <span class="sub-name">
+                            {{ $item->nama_sub_kategori }}
+                        </span>
+
+                        <span class="sub-jenis">
+                            @forelse ($item->jenisAset as $jenis)
+                                <small>{{ $jenis->nama_jenis }}</small>
+                            @empty
+                                <small>Belum ada jenis aset.</small>
+                            @endforelse
+                        </span>
+                    </a>
                     @endforeach
                 </div>
             @else

@@ -9,6 +9,8 @@ use App\Models\SubKategoriAset;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
+use Illuminate\Support\Facades\Event;
+use RuntimeException;
 
 class AmJnsTest extends TestCase
 {
@@ -181,11 +183,23 @@ class AmJnsTest extends TestCase
     // TC-AM-JNS-005: Kegagalan memuat data
     // =========================================================
     public function test_tc_am_jns_005_kegagalan_memuat_data_jenis_aset(): void
-    {
-        $this->markTestIncomplete(
-            'Perlu simulasi kegagalan koneksi database atau mekanisme penanganan error pada controller index.'
-        );
-    }
+{
+    $this->buatJenis();
+
+    Event::listen(
+        'eloquent.retrieved: ' . JenisAset::class,
+        function () {
+            throw new RuntimeException('Gagal memuat data Jenis Aset.');
+        }
+    );
+
+    $response = $this->loginAdmin()
+        ->get(route('jenis-aset.index'));
+
+    $response->assertServerError();
+
+    Event::forget('eloquent.retrieved: ' . JenisAset::class);
+}
 
     // =========================================================
     // TC-AM-JNS-006: Menambahkan Jenis Aset dengan data valid
@@ -286,12 +300,40 @@ class AmJnsTest extends TestCase
     // =========================================================
     // TC-AM-JNS-011: Kegagalan menyimpan Jenis Aset
     // =========================================================
-    public function test_tc_am_jns_011_kegagalan_menyimpan_jenis_aset(): void
-    {
-        $this->markTestIncomplete(
-            'Perlu simulasi kegagalan operasi database saat proses penyimpanan.'
+   // =========================================================
+// TC-AM-JNS-011: Kegagalan menyimpan Jenis Aset
+// =========================================================
+public function test_tc_am_jns_011_kegagalan_menyimpan_jenis_aset(): void
+{
+    Event::listen(
+        'eloquent.creating: ' . Aset::class,
+        function () {
+            throw new RuntimeException(
+                'Simulasi kegagalan membuat unit aset.'
+            );
+        }
+    );
+
+    try {
+        $this->withoutExceptionHandling();
+
+        $this->loginAdmin()
+            ->post(route('jenis-aset.store'), $this->dataJenis());
+
+        $this->fail('Seharusnya terjadi kegagalan penyimpanan.');
+    } catch (RuntimeException $e) {
+        $this->assertSame(
+            'Simulasi kegagalan membuat unit aset.',
+            $e->getMessage()
         );
+    } finally {
+        Event::forget('eloquent.creating: ' . Aset::class);
     }
+
+    // Memastikan transaksi dibatalkan.
+    $this->assertDatabaseCount('jenis_aset', 0);
+    $this->assertDatabaseCount('aset', 0);
+}
 
     // =========================================================
     // TC-AM-JNS-012: Mengubah Jenis Aset
@@ -413,11 +455,27 @@ class AmJnsTest extends TestCase
     // TC-AM-JNS-017: Kegagalan memperbarui Jenis Aset
     // =========================================================
     public function test_tc_am_jns_017_kegagalan_memperbarui_jenis_aset(): void
-    {
-        $this->markTestIncomplete(
-            'Perlu simulasi kegagalan operasi database saat proses update.'
-        );
-    }
+{
+    $jenis = $this->buatJenis();
+
+    JenisAset::updating(function () {
+        throw new RuntimeException('Gagal memperbarui Jenis Aset.');
+    });
+
+    $response = $this->loginAdmin()
+        ->put(route('jenis-aset.update', $jenis->id_jenis), [
+            'id_sub_kategori_aset' => $jenis->id_sub_kategori_aset,
+            'nama_jenis' => 'Helm Rafting',
+            'deskripsi' => 'Deskripsi diperbarui',
+        ]);
+
+    $response->assertServerError();
+
+    $this->assertDatabaseHas('jenis_aset', [
+        'id_jenis' => $jenis->id_jenis,
+        'nama_jenis' => 'Helm Safety',
+    ]);
+}
 
     // =========================================================
     // TC-AM-JNS-018: Mencari Jenis Aset
@@ -503,11 +561,25 @@ class AmJnsTest extends TestCase
     // TC-AM-JNS-022: Kegagalan pencarian
     // =========================================================
     public function test_tc_am_jns_022_kegagalan_pencarian_jenis_aset(): void
-    {
-        $this->markTestIncomplete(
-            'Perlu simulasi kegagalan query database atau penanganan error pencarian pada controller.'
-        );
-    }
+{
+    $this->buatJenis('Helm Safety');
+
+    Event::listen(
+        'eloquent.retrieved: ' . JenisAset::class,
+        function () {
+            throw new RuntimeException('Pencarian Jenis Aset gagal.');
+        }
+    );
+
+    $response = $this->loginAdmin()
+        ->get(route('jenis-aset.index', [
+            'search' => 'Helm',
+        ]));
+
+    $response->assertServerError();
+
+    Event::forget('eloquent.retrieved: ' . JenisAset::class);
+}
 
     // =========================================================
     // TC-AM-JNS-023: Menambah stok sebanyak 5 unit
@@ -615,12 +687,54 @@ class AmJnsTest extends TestCase
     // =========================================================
     // TC-AM-JNS-029: Kegagalan membuat unit aset
     // =========================================================
-    public function test_tc_am_jns_029_kegagalan_membuat_unit_aset(): void
-    {
-        $this->markTestIncomplete(
-            'Perlu simulasi kegagalan insert tabel aset untuk menguji rollback transaksi.'
+    // =========================================================
+// TC-AM-JNS-029: Kegagalan membuat unit aset
+// =========================================================
+public function test_tc_am_jns_029_kegagalan_membuat_unit_aset(): void
+{
+    // Menyiapkan Jenis Aset dengan stok awal 3.
+    $jenis = $this->buatJenis('Helm Safety', 'Aktif', 3);
+
+    // Menyimpan kondisi awal.
+    $stokAwal = $jenis->stok;
+    $jumlahUnitAwal = $this->jumlahUnit($jenis->id_jenis);
+
+    // Simulasi kegagalan ketika unit aset dibuat.
+    Event::listen(
+        'eloquent.creating: ' . Aset::class,
+        function () {
+            throw new RuntimeException(
+                'Simulasi kegagalan membuat unit aset.'
+            );
+        }
+    );
+
+    try {
+        $this->withoutExceptionHandling();
+
+        $this->kirimTambahStok($jenis->id_jenis, 2);
+
+        $this->fail('Seharusnya terjadi kegagalan pembuatan unit aset.');
+    } catch (RuntimeException $e) {
+        $this->assertSame(
+            'Simulasi kegagalan membuat unit aset.',
+            $e->getMessage()
         );
+    } finally {
+        Event::forget('eloquent.creating: ' . Aset::class);
     }
+
+    // Memastikan transaksi dibatalkan.
+    $this->assertSame(
+        $stokAwal,
+        $jenis->fresh()->stok
+    );
+
+    $this->assertSame(
+        $jumlahUnitAwal,
+        $this->jumlahUnit($jenis->id_jenis)
+    );
+}
 
     // =========================================================
     // TC-AM-JNS-030: Menambah stok dengan jumlah minimum 1
@@ -776,19 +890,77 @@ class AmJnsTest extends TestCase
     // TC-AM-JNS-038: Kegagalan memperbarui status Jenis Aset
     // =========================================================
     public function test_tc_am_jns_038_kegagalan_memperbarui_status_jenis_aset(): void
-    {
-        $this->markTestIncomplete(
-            'Perlu simulasi kegagalan operasi database pada proses perubahan status.'
-        );
-    }
+{
+    $jenis = $this->buatJenis('Helm Safety', 'Aktif', 2);
+
+    JenisAset::updating(function () {
+        throw new RuntimeException('Gagal memperbarui status Jenis Aset.');
+    });
+
+    $response = $this->loginAdmin()
+        ->patch(route('jenis-aset.status', $jenis->id_jenis));
+
+    $response->assertServerError();
+
+    $this->assertDatabaseHas('jenis_aset', [
+        'id_jenis' => $jenis->id_jenis,
+        'status_jenis' => 'Aktif',
+    ]);
+
+    $this->assertSame(
+        2,
+        Aset::where('id_jenis', $jenis->id_jenis)
+            ->where('status_aset', 'Tersedia')
+            ->count()
+    );
+}
 
     // =========================================================
     // TC-AM-JNS-039: Kegagalan memperbarui status unit terkait
     // =========================================================
     public function test_tc_am_jns_039_kegagalan_memperbarui_status_unit_aset(): void
-    {
-        $this->markTestIncomplete(
-            'Perlu simulasi kegagalan update tabel aset untuk menguji rollback transaksi.'
-        );
-    }
+{
+    $jenis = $this->buatJenis('Helm Safety', 'Aktif', 2);
+
+    // Simulasi kegagalan ketika query memperbarui tabel aset dijalankan.
+    DB::listen(function ($query) {
+        $sql = strtolower(ltrim($query->sql));
+
+        if (
+            str_starts_with($sql, 'update') &&
+            str_contains($sql, 'aset')
+        ) {
+            throw new RuntimeException(
+                'Gagal memperbarui status unit aset.'
+            );
+        }
+    });
+
+    $response = $this->loginAdmin()
+        ->patch(route('jenis-aset.status', $jenis->id_jenis));
+
+    $response->assertServerError();
+
+    // Memastikan perubahan status Jenis Aset dibatalkan.
+    $this->assertDatabaseHas('jenis_aset', [
+        'id_jenis' => $jenis->id_jenis,
+        'status_jenis' => 'Aktif',
+    ]);
+
+    // Memastikan kedua unit tetap berstatus Tersedia.
+    $this->assertSame(
+        2,
+        Aset::where('id_jenis', $jenis->id_jenis)
+            ->where('status_aset', 'Tersedia')
+            ->count()
+    );
+
+    // Memastikan tidak ada unit yang berubah menjadi Nonaktif.
+    $this->assertSame(
+        0,
+        Aset::where('id_jenis', $jenis->id_jenis)
+            ->where('status_aset', 'Nonaktif')
+            ->count()
+    );
+}
 }

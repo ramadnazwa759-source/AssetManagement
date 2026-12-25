@@ -26,7 +26,7 @@ class UserController extends Controller
             ],
         ]);
 
-        // Verifikasi email dan password
+        // Verifikasi email dan password.
         if (!Auth::validate($credentials)) {
             return back()
                 ->withErrors([
@@ -35,12 +35,12 @@ class UserController extends Controller
                 ->onlyInput('email');
         }
 
-        // Ambil user berdasarkan email
+        // Ambil user berdasarkan email.
         $user = Auth::getProvider()->retrieveByCredentials([
             'email' => $credentials['email'],
         ]);
 
-        // Pastikan user memiliki role Admin
+        // Pastikan user memiliki role Admin.
         if (!$user || $user->role !== 'admin') {
             return back()
                 ->withErrors([
@@ -49,10 +49,16 @@ class UserController extends Controller
                 ->onlyInput('email');
         }
 
-        // Regenerasi session setelah login berhasil
+        // Login dengan dukungan Remember Me.
+        Auth::login(
+            $user,
+            $request->boolean('remember')
+        );
+
+        // Regenerasi session setelah login berhasil.
         $request->session()->regenerate();
 
-        // Buat autentikasi khusus Asset Management
+        // Buat autentikasi khusus Asset Management.
         $request->session()->put([
             'asset_management_authenticated' => true,
             'asset_management_user_id' => $user->id,
@@ -63,7 +69,10 @@ class UserController extends Controller
 
     public function logout(Request $request)
     {
-        // Hanya menghapus session Asset Management
+        // Hapus autentikasi Laravel dan token Remember Me.
+        Auth::logout();
+
+        // Hapus session khusus Asset Management.
         $request->session()->forget([
             'asset_management_authenticated',
             'asset_management_user_id',

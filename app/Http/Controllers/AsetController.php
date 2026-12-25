@@ -299,83 +299,69 @@ class AsetController extends Controller
     {
         $aset = Aset::findOrFail($id);
 
-        $validated = $request->validate([
-            'id_lokasi' => [
-                'required',
-                'string',
-                'exists:lokasi_aset,id_lokasi',
-            ],
+    // Aturan validasi dasar.
+    $rules = [
+        'id_lokasi' => [
+            'required',
+            'string',
+            'exists:lokasi_aset,id_lokasi',
+        ],
 
-            'tanggal_beli' => [
-                'nullable',
-                'date',
-            ],
+        'tanggal_beli' => [
+            'nullable',
+            'date',
+        ],
 
-            'kondisi_aset' => [
-                'required',
-                Rule::in([
-                    'Baik',
-                    'Rusak Ringan',
-                    'Rusak Berat',
-                ]),
-            ],
+        'gambar' => [
+            'nullable',
+            'image',
+            'mimes:jpg,jpeg,png,webp',
+            'max:2048',
+        ],
 
-            'status_aset' => [
-                'required',
-                Rule::in([
-                    'Tersedia',
-                    'Perlu Perbaikan',
-                    'Nonaktif',
-                ]),
-            ],
+        'keterangan' => [
+            'nullable',
+            'string',
+        ],
+    ];
 
-            'gambar' => [
-                'nullable',
-                'image',
-                'mimes:jpg,jpeg,png,webp',
-                'max:2048',
-            ],
+    // Kondisi dan status hanya divalidasi jika aset
+    // tidak sedang dipinjam.
+    if ($aset->status_aset !== 'Dipinjam') {
+        $rules['kondisi_aset'] = [
+            'required',
+            Rule::in([
+                'Baik',
+                'Rusak Ringan',
+                'Rusak Berat',
+            ]),
+        ];
 
-            'keterangan' => [
-                'nullable',
-                'string',
-            ],
-        ]);
+        $rules['status_aset'] = [
+            'required',
+            Rule::in([
+                'Tersedia',
+                'Perlu Perbaikan',
+                'Nonaktif',
+            ]),
+        ];
+    }
 
-        /*
-         * Aset yang sedang dipinjam tidak boleh diubah
-         * kondisi dan statusnya secara manual.
-         *
-         * Kondisi dan status akan ditentukan ketika
-         * proses pengembalian dilakukan.
-         */
-        if ($aset->status_aset === 'Dipinjam') {
-            if (
-                $validated['kondisi_aset'] !== $aset->kondisi_aset ||
-                $validated['status_aset'] !== $aset->status_aset
-            ) {
-                return back()
-                    ->withInput()
-                    ->withErrors([
-                        'status_aset' => 'Kondisi dan status aset yang sedang dipinjam tidak dapat diubah secara manual. Perbarui melalui proses pengembalian.',
-                    ]);
-            }
-        }
+    $validated = $request->validate($rules);
 
-        /*
-         * Aset dengan kondisi rusak tidak boleh
-         * memiliki status Tersedia.
-         */
-        if (
-            $validated['status_aset'] === 'Tersedia' &&
-            $validated['kondisi_aset'] !== 'Baik'
-        ) {
-            return back()
-                ->withInput()
-                ->withErrors([
-                    'status_aset' => 'Aset hanya dapat berstatus Tersedia jika kondisinya Baik. Pilih Perlu Perbaikan atau Nonaktif.',
-                ]);
-        }
+    // Validasi kesesuaian kondisi dan status
+    // hanya untuk aset yang tidak sedang dipinjam.
+    if (
+        $aset->status_aset !== 'Dipinjam' &&
+        $validated['status_aset'] === 'Tersedia' &&
+        $validated['kondisi_aset'] !== 'Baik'
+    ) {
+        return back()
+            ->withInput()
+            ->withErrors([
+                'status_aset' => 'Aset hanya dapat berstatus Tersedia jika kondisinya Baik. Pilih Perlu Perbaikan atau Nonaktif.',
+            ]);
+    }
 
         $gambarLama = $aset->gambar;
         $gambarBaru = null;

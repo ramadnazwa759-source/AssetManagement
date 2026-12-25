@@ -452,11 +452,18 @@
 }
 
 .mobile-menu-button span {
-    display: block;
-    width: 14px;
-    height: 1.8px;
+    display: block !important;
+    width: 15px !important;
+    height: 2px !important;
+    min-height: 2px;
+    flex: 0 0 2px;
+    padding: 0 !important;
+    margin: 0;
+    border: none !important;
     border-radius: 2px;
-    background: #34483b;
+    background-color: #34483b !important;
+    opacity: 1 !important;
+    visibility: visible !important;
 }
 
 /* Modal Konfirmasi Logout */

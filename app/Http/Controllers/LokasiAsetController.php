@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\LokasiAset;
+use App\Models\DetailUnitPeminjaman;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\DB;
@@ -288,30 +289,39 @@ class LokasiAsetController extends Controller
             );
     }
 
-    /**
-     * Menghapus lokasi.
-     */
-    public function destroy($id)
+    
+        /**
+         * Menghapus lokasi.
+         */
+        public function destroy($id)
     {
         // VR-AM-LOK-020
         $lokasi = LokasiAset::findOrFail($id);
 
-        /*
-         * Penghapusan hanya dilakukan pada Master Lokasi.
-         *
-         * Tidak ada:
-         * - delete() terhadap Data Aset
-         * - delete() terhadap Jenis Aset
-         * - delete() terhadap data lain
-         *
-         * Data Aset harus tetap dipertahankan sesuai:
-         * BR-AM-LOK-016
-         * BR-AM-LOK-017
-         * VR-AM-LOK-021
-         * VR-AM-LOK-023
-         */
+        // Periksa apakah terdapat unit aset dari lokasi ini
+        // yang masih dalam status Dipinjam.
+        $masihDipinjam = DetailUnitPeminjaman::where(
+            'status_unit',
+            'Dipinjam'
+        )
+            ->whereHas('aset', function ($query) use ($id) {
+                $query->where('id_lokasi', $id);
+            })
+            ->exists();
+
+        // Tolak penghapusan jika masih ada aset yang dipinjam.
+        if ($masihDipinjam) {
+            return redirect()
+                ->route('lokasi.index')
+                ->with(
+                    'error',
+                    'Lokasi tidak dapat dihapus karena masih terdapat aset yang sedang dipinjam. Selesaikan pengembalian aset terlebih dahulu.'
+                );
+        }
 
         DB::transaction(function () use ($lokasi) {
+            // Data aset tetap dipertahankan.
+            // Foreign key ON DELETE SET NULL akan mengosongkan id_lokasi.
             $lokasi->delete();
         });
 
@@ -319,7 +329,7 @@ class LokasiAsetController extends Controller
             ->route('lokasi.index')
             ->with(
                 'success',
-                'Lokasi berhasil dihapus. Data aset yang sebelumnya menggunakan lokasi tersebut tetap dipertahankan.'
+                'Lokasi berhasil dihapus. Data aset tetap dipertahankan dan lokasi perlu ditentukan kembali.'
             );
     }
 }

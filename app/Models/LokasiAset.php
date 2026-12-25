@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class LokasiAset extends Model
 {
@@ -19,4 +20,9 @@ class LokasiAset extends Model
         'nama_lokasi',
         'deskripsi',
     ];
+
+    public function aset(): HasMany
+    {
+        return $this->hasMany(Aset::class, 'id_lokasi', 'id_lokasi');
+    }
 }

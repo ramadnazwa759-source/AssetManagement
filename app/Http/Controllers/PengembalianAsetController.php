@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Str;
+use Illuminate\Support\Carbon;
 
 class PengembalianAsetController extends Controller
 {
@@ -77,7 +78,7 @@ class PengembalianAsetController extends Controller
             'tanggal_pengembalian' => [
                 'required',
                 'date',
-                'after_or_equal:' . $peminjamanAwal->tanggal_pinjam,
+                'before_or_equal:today',
             ],
 
             'catatan' => [
@@ -100,8 +101,8 @@ class PengembalianAsetController extends Controller
             'tanggal_pengembalian.date' =>
                 'Tanggal pengembalian harus berupa tanggal yang valid.',
 
-            'tanggal_pengembalian.after_or_equal' =>
-                'Tanggal pengembalian tidak boleh lebih awal dari tanggal peminjaman.',
+            'tanggal_pengembalian.before_or_equal' =>
+                'Tanggal pengembalian tidak boleh melebihi tanggal hari ini.',
 
             'unit.required' =>
                 'Minimal satu unit aset harus dipilih.',
@@ -143,11 +144,18 @@ class PengembalianAsetController extends Controller
                 ]);
             }
 
-            // Memastikan tanggal tidak lebih awal dari tanggal peminjaman.
-            if (
-                $validated['tanggal_pengembalian'] <
+            // Memastikan tanggal pengembalian tidak lebih awal
+            // dari tanggal peminjaman.
+            // Perbandingan hanya berdasarkan tanggal, bukan jam.
+            $tanggalPinjam = Carbon::parse(
                 $peminjaman->tanggal_pinjam
-            ) {
+            )->toDateString();
+
+            $tanggalPengembalian = Carbon::parse(
+                $validated['tanggal_pengembalian']
+            )->toDateString();
+
+            if ($tanggalPengembalian < $tanggalPinjam) {
                 throw ValidationException::withMessages([
                     'tanggal_pengembalian' =>
                         'Tanggal pengembalian tidak boleh lebih awal dari tanggal peminjaman.',

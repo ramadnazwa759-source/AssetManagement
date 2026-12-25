@@ -164,13 +164,4 @@ Route::middleware('asset.auth')->group(function () {
     Route::get('/pengembalian/detail/{id}', [PengembalianAsetController::class, 'show'])
         ->name('pengembalian.show');
 
-    // logout
-    Route::post('/logout', function (Request $request) {
-    Auth::logout();
-
-    $request->session()->invalidate();
-    $request->session()->regenerateToken();
-
-    return redirect('/auth/login'); // atau route('login') jika route login sudah bernama 'login'
-})->middleware('auth')->name('auth.logout');
 });

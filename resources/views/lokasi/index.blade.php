@@ -58,6 +58,13 @@
             </div>
         @endif
 
+        @if (session('error'))
+            <div class="alert-error">
+                <span class="alert-icon">!</span>
+                <div>{{ session('error') }}</div>
+            </div>
+        @endif
+
         {{-- =====================================================
             INFORMASI DATA
         ===================================================== --}}
@@ -780,6 +787,19 @@ footer,
     font-size: 12px;
 }
 
+.dash.lok-page .alert-error {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin-bottom: 18px;
+    padding: 13px 18px;
+    border: 1px solid #f0d8d5;
+    border-radius: 13px;
+    background: #fbefed;
+    color: #9c4a42;
+    font-size: 12px;
+}
+
 .dash.lok-page .alert-icon {
     display: inline-flex;
     align-items: center;
@@ -920,16 +940,21 @@ footer,
 ===================================================== */
 
 .dash.lok-page .table-wrapper {
+    display: block;
     width: 100%;
+    max-width: 100%;
     overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
     border: 1px solid #e5ede6;
     border-radius: 13px;
 }
 
 .dash.lok-page .detail-table {
     width: 100%;
-    border-collapse: collapse;
     min-width: 650px;
+    border-collapse: collapse;
+    table-layout: auto;
 }
 
 .dash.lok-page .detail-table thead {

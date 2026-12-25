@@ -1,3 +1,4 @@
+
 @extends('layouts.app')
 
 @section('content')
@@ -186,6 +187,16 @@
                                 {{-- AKSI --}}
                                 <td data-label="Aksi" class="cell-action">
                                     <div class="action-buttons">
+
+                                        {{-- DETAIL KATEGORI --}}
+                                        <a
+                                            href="{{ route('kategori.show', $item->id_kategori) }}"
+                                            class="detail-button"
+                                            title="Lihat Detail Kategori"
+                                        >
+                                            ↗
+                                        </a>
+
                                         {{-- SUB KATEGORI --}}
                                         <a
                                             href="{{ route(
@@ -209,6 +220,7 @@
                                         >
                                             ✎
                                         </a>
+
                                     </div>
                                 </td>
                             </tr>
@@ -717,6 +729,35 @@ tbody tr:hover {
     display: flex;
     align-items: center;
     gap: 8px;
+}
+
+/* =====================================================
+   TOMBOL DETAIL
+===================================================== */
+
+.detail-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    border: 1px solid #dce9df;
+    border-radius: 10px;
+    background: #eaf5ed;
+    color: #37835a;
+    text-decoration: none;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1;
+    transition: .25s ease;
+}
+
+.detail-button:hover {
+    background: var(--forest);
+    border-color: var(--forest);
+    color: #fff;
+    transform: translateY(-1px);
 }
 
 /* =====================================================

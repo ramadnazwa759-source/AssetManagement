@@ -86,10 +86,8 @@
         ],
     ];
 
-    $subs = collect($subKategori ?? [])->take(8);
-
-    $rawMovements = $riwayatPeminjaman ?? ($pergerakanAset ?? ($riwayatAset ?? collect()));
-    $movements = collect($rawMovements)->take(6);
+   $subs = collect($subKategori ?? [])->take(8);
+   $movements = collect($riwayatPeminjaman ?? collect())->take(6);
 @endphp
 
 <div class="dash">
@@ -250,54 +248,62 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                @foreach ($movements as $row)
-                                    @php
-                                        $kodeAset = $row->kode_aset ?? $row->id_aset ?? $row->id_peminjaman ?? '-';
-                                        $namaAset = $row->nama_aset ?? optional($row->aset)->nama_aset ?? optional($row->jenisAset)->nama_jenis ?? 'Aset Terdaftar';
-                                        $statusRaw = strtolower((string) ($row->status ?? $row->status_peminjaman ?? $row->jenis_pergerakan ?? 'dipinjam'));
+                                
+                            @foreach ($movements as $row)
+                                @php
+                                    $kodeAset = $row['kode_aset'] ?? '-';
+                                    $namaAset = $row['nama_aset'] ?? 'Aset Terdaftar';
+                                    $gerakanLabel = $row['jenis_pergerakan'] ?? '-';
+                                    $pihakLokasi = $row['nama_peminjam'] ?? '-';
+                                    $tanggalRaw = $row['tanggal'] ?? null;
 
-                                        if (str_contains($statusRaw, 'kembali') || str_contains($statusRaw, 'selesai') || str_contains($statusRaw, 'tersedia')) {
-                                            $badgeClass = 'status-returned';
-                                            $statusLabel = $row->status ?? $row->status_peminjaman ?? 'Dikembalikan';
-                                            $gerakanLabel = $row->jenis_pergerakan ?? 'Pengembalian Aset';
-                                        } elseif (str_contains($statusRaw, 'perbaikan') || str_contains($statusRaw, 'rusak') || str_contains($statusRaw, 'mutasi')) {
-                                            $badgeClass = 'status-moved';
-                                            $statusLabel = $row->status ?? $row->jenis_pergerakan ?? 'Mutasi / Perbaikan';
-                                            $gerakanLabel = $row->jenis_pergerakan ?? 'Perpindahan / Kondisi';
-                                        } else {
-                                            $badgeClass = 'status-borrowed';
-                                            $statusLabel = $row->status ?? $row->status_peminjaman ?? 'Sedang Dipinjam';
-                                            $gerakanLabel = $row->jenis_pergerakan ?? 'Peminjaman Aset';
-                                        }
+                                    $tanggalText = $tanggalRaw
+                                        ? \Carbon\Carbon::parse($tanggalRaw)->format('d M Y')
+                                        : '-';
 
-                                        $pihakLokasi = $row->peminjam ?? $row->nama_peminjam ?? optional($row->lokasi)->nama_lokasi ?? $row->lokasi ?? '-';
-                                        $tanggalRaw = $row->tanggal_pinjam ?? $row->tanggal ?? $row->created_at ?? null;
-                                        $tanggalText = $tanggalRaw
-                                            ? (\Carbon\Carbon::parse($tanggalRaw)->format('d M Y'))
-                                            : '-';
-                                    @endphp
+                                    $statusRaw = strtolower($row['status'] ?? '');
 
-                                    <tr>
-                                        <td>
-                                            <div class="mv-asset">
-                                                <span class="mv-code">{{ $kodeAset }}</span>
-                                                <strong class="mv-name">{{ $namaAset }}</strong>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <span class="mv-type">{{ $gerakanLabel }}</span>
-                                        </td>
-                                        <td>
-                                            <span class="mv-party">{{ $pihakLokasi }}</span>
-                                        </td>
-                                        <td>
-                                            <span class="mv-date">{{ $tanggalText }}</span>
-                                        </td>
-                                        <td>
-                                            <span class="mv-status {{ $badgeClass }}">{{ $statusLabel }}</span>
-                                        </td>
-                                    </tr>
-                                @endforeach
+                                    if ($row['tipe'] === 'pengembalian' ||
+                                        str_contains($statusRaw, 'kembali')) {
+                                        $badgeClass = 'status-returned';
+                                        $statusLabel = 'Dikembalikan';
+                                    } elseif (str_contains($statusRaw, 'perbaikan') ||
+                                            str_contains($statusRaw, 'rusak')) {
+                                        $badgeClass = 'status-moved';
+                                        $statusLabel = $row['status'];
+                                    } else {
+                                        $badgeClass = 'status-borrowed';
+                                        $statusLabel = $row['status'] ?? 'Dipinjam';
+                                    }
+                                @endphp
+
+                                <tr>
+                                    <td>
+                                        <div class="mv-asset">
+                                            <span class="mv-code">{{ $kodeAset }}</span>
+                                            <strong class="mv-name">{{ $namaAset }}</strong>
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <span class="mv-type">{{ $gerakanLabel }}</span>
+                                    </td>
+
+                                    <td>
+                                        <span class="mv-party">{{ $pihakLokasi }}</span>
+                                    </td>
+
+                                    <td>
+                                        <span class="mv-date">{{ $tanggalText }}</span>
+                                    </td>
+
+                                    <td>
+                                        <span class="mv-status {{ $badgeClass }}">
+                                            {{ $statusLabel }}
+                                        </span>
+                                    </td>
+                                </tr>
+                            @endforeach
                             </tbody>
                         </table>
                     </div>
@@ -342,11 +348,11 @@
                 <div class="sub-grid">
                     @foreach ($subs as $index => $item)
                         @php
-                            $namaSub = $item->nama_subkategori ?? $item->nama ?? '-';
+                            $namaSub = $item->nama_sub_kategori ?? '-';
                         @endphp
 
-                        <a href="{{ route('kategori.index') }}" class="sub-item"
-                           style="--delay: {{ $index * 50 }}ms">
+                        <a href="{{ route('kategori.sub-kategori.index', ['id_kategori' => $item->id_kategori]) }}" class="sub-item"
+                        style="--delay: {{ $index * 50 }}ms">
 
                             <span class="sub-avatar">
                                 @if (!empty($item->gambar))

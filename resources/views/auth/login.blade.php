@@ -389,22 +389,29 @@ s
         /* ---------- Ingat Saya ---------- */
 
         .remember-me {
-            display: inline-flex;
+            display: flex;
             align-items: center;
             align-self: flex-start;
             gap: 8px;
             font-size: 12px;
+            line-height: 1.5;
             color: var(--muted);
             cursor: pointer;
             user-select: none;
         }
 
-        .remember-me input {
+        .remember-me input[type="checkbox"] {
+            all: revert;
+            flex-shrink: 0;
             width: 15px;
             height: 15px;
             margin: 0;
-            accent-color: var(--forest);
+            accent-color: #245b45;
             cursor: pointer;
+        }
+
+        .remember-me span {
+            display: inline;
         }
 
         /* ---------- Tombol ---------- */

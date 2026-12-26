@@ -78,12 +78,6 @@ class PeminjamanAsetTest extends TestCase
             'nama_peminjam' => '',
         ]);
 
-                dump([
-            'environment' => app()->environment(),
-            'running_in_console' => app()->runningInConsole(),
-            'running_unit_tests' => app()->runningUnitTests(),
-        ]);
-
         $response = $this->post(route('peminjaman.store'), $data);
 
         $response->assertSessionHasErrors('nama_peminjam');

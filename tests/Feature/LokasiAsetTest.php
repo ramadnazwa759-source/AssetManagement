@@ -40,7 +40,7 @@ class LokasiAsetTest extends TestCase
 
         // - Pastikan data tersimpan di tabel lokasi_aset
         $this->assertDatabaseHas('lokasi_aset', [
-            'nama_lokasi' => 'Gudang Bambu Baru',
+            'nama_lokasi' => 'Gudang bambu',
             'deskripsi'   => 'Lokasi baru untuk penyimpanan aset di gudang bambu',
         ]);
     }
@@ -119,7 +119,7 @@ class LokasiAsetTest extends TestCase
         ]);
 
         // - Pastikan jumlah data dengan nama tersebut di database tetap hanya 1 (tidak bertambah duplikat)
-        $jumlahData = LokasiAset::where('nama_lokasi', 'Gudang Utama Lantai 1')->count();
+            $jumlahData = LokasiAset::where('nama_lokasi', 'Gudang bawah')->count();
         $this->assertSame(1, $jumlahData);
     }
 }

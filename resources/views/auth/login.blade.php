@@ -8,6 +8,20 @@
 
     <title>Login Admin | Kalisawah Adventure Banyuwangi</title>
 
+
+@vite(['resources/css/app.css', 'resources/js/app.js'])
+s
+<style>
+    .login-error {
+        margin-bottom: 18px;
+        color: #dc2626 !important;
+        font-family: Arial, Helvetica, sans-serif !important;
+        font-size: 15px !important;
+        font-weight: 600 !important;
+        line-height: 1.5;
+    }
+</style>
+
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     <style>
@@ -28,6 +42,7 @@
             --danger-border: #f0d8d5;
             --focus-ring: rgba(56, 128, 88, 0.14);
         }
+
 
         *,
         *::before,

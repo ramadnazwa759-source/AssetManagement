@@ -1,0 +1,307 @@
+{
+  "options": {
+    "summaryTrendStats": [
+      "avg",
+      "min",
+      "med",
+      "max",
+      "p(90)",
+      "p(95)"
+    ],
+    "summaryTimeUnit": "",
+    "noColor": false
+  },
+  "state": {
+    "isStdOutTTY": true,
+    "isStdErrTTY": true,
+    "testRunDurationMs": 40004.4622
+  },
+  "metrics": {
+    "data_sent": {
+      "type": "counter",
+      "contains": "data",
+      "values": {
+        "count": 44061,
+        "rate": 1101.4021330850437
+      }
+    },
+    "vus_max": {
+      "contains": "default",
+      "values": {
+        "value": 10,
+        "min": 10,
+        "max": 10
+      },
+      "type": "gauge"
+    },
+    "http_req_connecting": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(90)": 3.4931,
+        "p(95)": 3.72655,
+        "avg": 1.3505450980392155,
+        "min": 0,
+        "med": 0.7859,
+        "max": 7.7194
+      }
+    },
+    "http_req_waiting": {
+      "values": {
+        "med": 6431.3095,
+        "max": 13593.6988,
+        "p(90)": 11956.4837,
+        "p(95)": 12287.2163,
+        "avg": 7293.607294117647,
+        "min": 636.7224
+      },
+      "type": "trend",
+      "contains": "time"
+    },
+    "http_reqs": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 51,
+        "rate": 1.2748577832399908
+      }
+    },
+    "http_req_blocked": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "max": 11.8146,
+        "p(90)": 3.7008,
+        "p(95)": 5.248950000000001,
+        "avg": 1.7235823529411765,
+        "min": 0,
+        "med": 0.8231
+      }
+    },
+    "checks": {
+      "type": "rate",
+      "contains": "default",
+      "values": {
+        "rate": 1,
+        "passes": 102,
+        "fails": 0
+      }
+    },
+    "http_req_tls_handshaking": {
+      "values": {
+        "avg": 0,
+        "min": 0,
+        "med": 0,
+        "max": 0,
+        "p(90)": 0,
+        "p(95)": 0
+      },
+      "type": "trend",
+      "contains": "time"
+    },
+    "http_req_sending": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 0.16468235294117647,
+        "min": 0,
+        "med": 0,
+        "max": 4.4634,
+        "p(90)": 0.5115,
+        "p(95)": 0.5246
+      }
+    },
+    "http_req_duration": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(95)": 12291.49105,
+        "avg": 7300.067529411767,
+        "min": 642.8364,
+        "med": 6434.8872,
+        "max": 13599.0413,
+        "p(90)": 11963.3711
+      }
+    },
+    "vus": {
+      "type": "gauge",
+      "contains": "default",
+      "values": {
+        "value": 10,
+        "min": 10,
+        "max": 10
+      }
+    },
+    "http_req_receiving": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 6.295552941176472,
+        "min": 2.6694,
+        "med": 5.7373,
+        "max": 14.4582,
+        "p(90)": 9.5922,
+        "p(95)": 12.532350000000001
+      }
+    },
+    "http_req_duration{expected_response:true}": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(95)": 12291.49105,
+        "avg": 7300.067529411767,
+        "min": 642.8364,
+        "med": 6434.8872,
+        "max": 13599.0413,
+        "p(90)": 11963.3711
+      }
+    },
+    "http_req_failed": {
+      "type": "rate",
+      "contains": "default",
+      "values": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 51
+      }
+    },
+    "data_received": {
+      "values": {
+        "count": 1827444,
+        "rate": 45681.00405559258
+      },
+      "type": "counter",
+      "contains": "data"
+    },
+    "group_duration": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(95)": 9285.3607,
+        "avg": 6929.615190909092,
+        "min": 6252.4579,
+        "med": 6431.112,
+        "max": 12017.7328,
+        "p(90)": 6552.9886
+      }
+    }
+  },
+  "setup_data": {
+    "baseUrl": "http://127.0.0.1:8000",
+    "duration": "30s",
+    "label": "Baseline Test (10 VU / 30s)",
+    "mode": "auth",
+    "scenario": "baseline",
+    "startedAt": "2026-12-27T03:26:40.902Z",
+    "vus": 10
+  },
+  "root_group": {
+    "groups": [
+      {
+        "path": "::Dashboard Asset Management",
+        "id": "fad252765d3a2876902b33ee7b35b466",
+        "groups": [],
+        "checks": [
+          {
+            "id": "d1263f5b50e0959c1d39d27668a3aa93",
+            "passes": 10,
+            "fails": 0,
+            "name": "GET /asset-management/dashboard - status 200",
+            "path": "::Dashboard Asset Management::GET /asset-management/dashboard - status 200"
+          },
+          {
+            "path": "::Dashboard Asset Management::GET /asset-management/dashboard - bukan halaman login",
+            "id": "0603c4c1ff8943c458c457d9dda3fd83",
+            "passes": 10,
+            "fails": 0,
+            "name": "GET /asset-management/dashboard - bukan halaman login"
+          }
+        ],
+        "name": "Dashboard Asset Management"
+      },
+      {
+        "checks": [
+          {
+            "id": "00944136c19a4c19c931018f7ed1ab42",
+            "passes": 10,
+            "fails": 0,
+            "name": "GET /aset - status 200",
+            "path": "::Data Aset::GET /aset - status 200"
+          },
+          {
+            "name": "GET /aset - bukan halaman login",
+            "path": "::Data Aset::GET /aset - bukan halaman login",
+            "id": "3356fa05449f376464876aa7e3724219",
+            "passes": 10,
+            "fails": 0
+          },
+          {
+            "name": "GET /aset?status_aset=Tersedia - status 200",
+            "path": "::Data Aset::GET /aset?status_aset=Tersedia - status 200",
+            "id": "fbc386000a9d9410e644bab90e904819",
+            "passes": 1,
+            "fails": 0
+          },
+          {
+            "fails": 0,
+            "name": "GET /aset?status_aset=Tersedia - bukan halaman login",
+            "path": "::Data Aset::GET /aset?status_aset=Tersedia - bukan halaman login",
+            "id": "a1f397f69d17fa71cc7aa3aa3a69721a",
+            "passes": 1
+          }
+        ],
+        "name": "Data Aset",
+        "path": "::Data Aset",
+        "id": "8c3a4d6e8597dfde873458f3cd49d4ec",
+        "groups": []
+      }
+    ],
+    "checks": [
+      {
+        "name": "login page status 200",
+        "path": "::login page status 200",
+        "id": "8b9ce12ab8f7adb905d4190d86f90221",
+        "passes": 10,
+        "fails": 0
+      },
+      {
+        "name": "csrf token ditemukan",
+        "path": "::csrf token ditemukan",
+        "id": "1643e37467b6be9b8ecc01a8337d14db",
+        "passes": 10,
+        "fails": 0
+      },
+      {
+        "name": "login redirect 302",
+        "path": "::login redirect 302",
+        "id": "77f8fb5c2e64b04cb7779203afa5bc1b",
+        "passes": 10,
+        "fails": 0
+      },
+      {
+        "fails": 0,
+        "name": "login menuju dashboard",
+        "path": "::login menuju dashboard",
+        "id": "5f2994c628a10ff43a254394d24d7ed3",
+        "passes": 10
+      },
+      {
+        "passes": 10,
+        "fails": 0,
+        "name": "session bertahan setelah login (status 200)",
+        "path": "::session bertahan setelah login (status 200)",
+        "id": "a5c8e036e472bb9a3bc3cd1b7e180908"
+      },
+      {
+        "fails": 0,
+        "name": "session probe bukan halaman login",
+        "path": "::session probe bukan halaman login",
+        "id": "22f96f1734ef505e50bd62b801e5c2c5",
+        "passes": 10
+      }
+    ],
+    "name": "",
+    "path": "",
+    "id": "d41d8cd98f00b204e9800998ecf8427e"
+  }
+}

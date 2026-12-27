@@ -1,0 +1,28 @@
+{
+  "timestamp": "2026-12-27T03:03:26.484Z",
+  "scenario": "sanity",
+  "label": "Sanity Test (1 VU / 30s)",
+  "mode": "public",
+  "base_url": "http://127.0.0.1:8000",
+  "vus": 1,
+  "duration": "30s",
+  "total_requests": 19,
+  "req_per_sec": 0.62,
+  "response_time_ms": {
+    "avg": 610.09,
+    "min": 403.55,
+    "med": 472.73,
+    "max": 1541.24,
+    "p90": 813.55,
+    "p95": 984.33
+  },
+  "error_rate_pct": 0,
+  "checks": {
+    "passes": 38,
+    "fails": 0,
+    "pass_rate_pct": 100
+  },
+  "login_failures": 0,
+  "load_avg_1m": "N/A (Windows)",
+  "status": "EVALUASI_MANUAL (menunggu threshold resmi KNF-SEC-016/017 & Test Plan)"
+}

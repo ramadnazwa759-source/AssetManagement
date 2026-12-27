@@ -1,0 +1,28 @@
+{
+  "timestamp": "2026-12-27T03:34:44.381Z",
+  "scenario": "load",
+  "label": "Load Test (30 VU / 1m)",
+  "mode": "auth",
+  "base_url": "http://127.0.0.1:8000",
+  "vus": 30,
+  "duration": "1m",
+  "total_requests": 88,
+  "req_per_sec": 1.26,
+  "response_time_ms": {
+    "avg": 20705.35,
+    "min": 1291.15,
+    "med": 22095.57,
+    "max": 34727.8,
+    "p90": 31901.51,
+    "p95": 33382.42
+  },
+  "error_rate_pct": 0,
+  "checks": {
+    "passes": 176,
+    "fails": 0,
+    "pass_rate_pct": 100
+  },
+  "login_failures": 0,
+  "load_avg_1m": "N/A (Windows)",
+  "status": "EVALUASI_MANUAL (menunggu threshold resmi KNF-SEC-016/017 & Test Plan)"
+}

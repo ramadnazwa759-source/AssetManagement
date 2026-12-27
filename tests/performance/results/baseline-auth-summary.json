@@ -1,0 +1,28 @@
+{
+  "timestamp": "2026-12-27T03:27:20.907Z",
+  "scenario": "baseline",
+  "label": "Baseline Test (10 VU / 30s)",
+  "mode": "auth",
+  "base_url": "http://127.0.0.1:8000",
+  "vus": 10,
+  "duration": "30s",
+  "total_requests": 51,
+  "req_per_sec": 1.27,
+  "response_time_ms": {
+    "avg": 7300.07,
+    "min": 642.84,
+    "med": 6434.89,
+    "max": 13599.04,
+    "p90": 11963.37,
+    "p95": 12291.49
+  },
+  "error_rate_pct": 0,
+  "checks": {
+    "passes": 102,
+    "fails": 0,
+    "pass_rate_pct": 100
+  },
+  "login_failures": 0,
+  "load_avg_1m": "N/A (Windows)",
+  "status": "EVALUASI_MANUAL (menunggu threshold resmi KNF-SEC-016/017 & Test Plan)"
+}

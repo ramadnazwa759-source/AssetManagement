@@ -1,0 +1,2 @@
+scenario,mode,vus,duration,total_req,avg_ms,min_ms,max_ms,p90_ms,p95_ms,error_rate_pct,req_per_sec,checks_passes,checks_fails,checks_rate_pct,login_failures,load_avg_1m
+sanity,auth,1,30s,43,591.19,404.41,1197.99,738.52,862.84,0,1.41,86,0,100,0,"N/A (Windows)"

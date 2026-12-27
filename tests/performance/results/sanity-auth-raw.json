@@ -1,0 +1,429 @@
+{
+  "root_group": {
+    "name": "",
+    "path": "",
+    "id": "d41d8cd98f00b204e9800998ecf8427e",
+    "groups": [
+      {
+        "path": "::Dashboard Asset Management",
+        "id": "fad252765d3a2876902b33ee7b35b466",
+        "groups": [],
+        "checks": [
+          {
+            "fails": 0,
+            "name": "GET /asset-management/dashboard - status 200",
+            "path": "::Dashboard Asset Management::GET /asset-management/dashboard - status 200",
+            "id": "d1263f5b50e0959c1d39d27668a3aa93",
+            "passes": 5
+          },
+          {
+            "name": "GET /asset-management/dashboard - bukan halaman login",
+            "path": "::Dashboard Asset Management::GET /asset-management/dashboard - bukan halaman login",
+            "id": "0603c4c1ff8943c458c457d9dda3fd83",
+            "passes": 5,
+            "fails": 0
+          }
+        ],
+        "name": "Dashboard Asset Management"
+      },
+      {
+        "checks": [
+          {
+            "name": "GET /aset - status 200",
+            "path": "::Data Aset::GET /aset - status 200",
+            "id": "00944136c19a4c19c931018f7ed1ab42",
+            "passes": 5,
+            "fails": 0
+          },
+          {
+            "name": "GET /aset - bukan halaman login",
+            "path": "::Data Aset::GET /aset - bukan halaman login",
+            "id": "3356fa05449f376464876aa7e3724219",
+            "passes": 5,
+            "fails": 0
+          },
+          {
+            "name": "GET /aset?status_aset=Tersedia - status 200",
+            "path": "::Data Aset::GET /aset?status_aset=Tersedia - status 200",
+            "id": "fbc386000a9d9410e644bab90e904819",
+            "passes": 5,
+            "fails": 0
+          },
+          {
+            "name": "GET /aset?status_aset=Tersedia - bukan halaman login",
+            "path": "::Data Aset::GET /aset?status_aset=Tersedia - bukan halaman login",
+            "id": "a1f397f69d17fa71cc7aa3aa3a69721a",
+            "passes": 5,
+            "fails": 0
+          }
+        ],
+        "name": "Data Aset",
+        "path": "::Data Aset",
+        "id": "8c3a4d6e8597dfde873458f3cd49d4ec",
+        "groups": []
+      },
+      {
+        "groups": [],
+        "checks": [
+          {
+            "fails": 0,
+            "name": "GET /kategori - status 200",
+            "path": "::Kategori dan Sub Kategori::GET /kategori - status 200",
+            "id": "1216b346d0d871e9ca9cf966bf4c9113",
+            "passes": 5
+          },
+          {
+            "passes": 5,
+            "fails": 0,
+            "name": "GET /kategori - bukan halaman login",
+            "path": "::Kategori dan Sub Kategori::GET /kategori - bukan halaman login",
+            "id": "d38038f95f4db8ea6d8686d59cc982ab"
+          }
+        ],
+        "name": "Kategori dan Sub Kategori",
+        "path": "::Kategori dan Sub Kategori",
+        "id": "a3640376bbe1290d15973b233f3f0e32"
+      },
+      {
+        "checks": [
+          {
+            "name": "GET /lokasi - status 200",
+            "path": "::Lokasi Aset::GET /lokasi - status 200",
+            "id": "1c68d7f54b8c05fb94947ea0c8fe9dee",
+            "passes": 5,
+            "fails": 0
+          },
+          {
+            "fails": 0,
+            "name": "GET /lokasi - bukan halaman login",
+            "path": "::Lokasi Aset::GET /lokasi - bukan halaman login",
+            "id": "d13095d11855b46bf5e4f8921408a242",
+            "passes": 5
+          }
+        ],
+        "name": "Lokasi Aset",
+        "path": "::Lokasi Aset",
+        "id": "c5a37b90aa8fc127d1afbeaf8ed840e1",
+        "groups": []
+      },
+      {
+        "name": "Jenis Aset",
+        "path": "::Jenis Aset",
+        "id": "bc79a02b1ec574dca5e9e9c0c7ffe626",
+        "groups": [],
+        "checks": [
+          {
+            "passes": 5,
+            "fails": 0,
+            "name": "GET /jenis-aset - status 200",
+            "path": "::Jenis Aset::GET /jenis-aset - status 200",
+            "id": "29e5b4565facc195af4c6b9c727afd46"
+          },
+          {
+            "name": "GET /jenis-aset - bukan halaman login",
+            "path": "::Jenis Aset::GET /jenis-aset - bukan halaman login",
+            "id": "f1c972d732e13cfc910b7fbb030efbf8",
+            "passes": 5,
+            "fails": 0
+          }
+        ]
+      },
+      {
+        "id": "ca3feb3c4174b55e227403b48f645efb",
+        "groups": [],
+        "checks": [
+          {
+            "name": "GET /peminjaman - status 200",
+            "path": "::Peminjaman Aset::GET /peminjaman - status 200",
+            "id": "36cd8c9d65593f8c741f17024d82a15c",
+            "passes": 5,
+            "fails": 0
+          },
+          {
+            "fails": 0,
+            "name": "GET /peminjaman - bukan halaman login",
+            "path": "::Peminjaman Aset::GET /peminjaman - bukan halaman login",
+            "id": "d460e235ff064ef2878313846b7fa217",
+            "passes": 5
+          },
+          {
+            "id": "ed1148e5f6d0946f1b861c5d9aa76e7a",
+            "passes": 5,
+            "fails": 0,
+            "name": "GET /peminjaman?status_peminjaman=Dipinjam - status 200",
+            "path": "::Peminjaman Aset::GET /peminjaman?status_peminjaman=Dipinjam - status 200"
+          },
+          {
+            "name": "GET /peminjaman?status_peminjaman=Dipinjam - bukan halaman login",
+            "path": "::Peminjaman Aset::GET /peminjaman?status_peminjaman=Dipinjam - bukan halaman login",
+            "id": "7d3ebdd581b23b03477a2c364f00462c",
+            "passes": 5,
+            "fails": 0
+          }
+        ],
+        "name": "Peminjaman Aset",
+        "path": "::Peminjaman Aset"
+      }
+    ],
+    "checks": [
+      {
+        "name": "login page status 200",
+        "path": "::login page status 200",
+        "id": "8b9ce12ab8f7adb905d4190d86f90221",
+        "passes": 1,
+        "fails": 0
+      },
+      {
+        "passes": 1,
+        "fails": 0,
+        "name": "csrf token ditemukan",
+        "path": "::csrf token ditemukan",
+        "id": "1643e37467b6be9b8ecc01a8337d14db"
+      },
+      {
+        "path": "::login redirect 302",
+        "id": "77f8fb5c2e64b04cb7779203afa5bc1b",
+        "passes": 1,
+        "fails": 0,
+        "name": "login redirect 302"
+      },
+      {
+        "name": "login menuju dashboard",
+        "path": "::login menuju dashboard",
+        "id": "5f2994c628a10ff43a254394d24d7ed3",
+        "passes": 1,
+        "fails": 0
+      },
+      {
+        "name": "session bertahan setelah login (status 200)",
+        "path": "::session bertahan setelah login (status 200)",
+        "id": "a5c8e036e472bb9a3bc3cd1b7e180908",
+        "passes": 1,
+        "fails": 0
+      },
+      {
+        "name": "session probe bukan halaman login",
+        "path": "::session probe bukan halaman login",
+        "id": "22f96f1734ef505e50bd62b801e5c2c5",
+        "passes": 1,
+        "fails": 0
+      }
+    ]
+  },
+  "options": {
+    "summaryTimeUnit": "",
+    "noColor": false,
+    "summaryTrendStats": [
+      "avg",
+      "min",
+      "med",
+      "max",
+      "p(90)",
+      "p(95)"
+    ]
+  },
+  "state": {
+    "isStdOutTTY": true,
+    "isStdErrTTY": true,
+    "testRunDurationMs": 30551.4833
+  },
+  "metrics": {
+    "http_req_tls_handshaking": {
+      "values": {
+        "min": 0,
+        "med": 0,
+        "max": 0,
+        "p(90)": 0,
+        "p(95)": 0,
+        "avg": 0
+      },
+      "type": "trend",
+      "contains": "time"
+    },
+    "http_req_waiting": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "min": 400.7654,
+        "med": 577.5243,
+        "max": 1192.0841,
+        "p(90)": 734.1807400000001,
+        "p(95)": 859.5106099999999,
+        "avg": 584.9186511627908
+      }
+    },
+    "http_req_connecting": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 0.7676581395348835,
+        "min": 0,
+        "med": 0.5475,
+        "max": 3.3535,
+        "p(90)": 1.2517,
+        "p(95)": 2.1397199999999987
+      }
+    },
+    "iteration_duration": {
+      "contains": "time",
+      "values": {
+        "p(90)": 7470.603080000001,
+        "p(95)": 7914.747539999999,
+        "avg": 6108.45082,
+        "min": 4956.6091,
+        "med": 6017.932,
+        "max": 8358.892
+      },
+      "type": "trend"
+    },
+    "group_duration": {
+      "contains": "time",
+      "values": {
+        "max": 1525.7311,
+        "p(90)": 1332.9677000000001,
+        "p(95)": 1343.31156,
+        "avg": 755.4459833333334,
+        "min": 413.4943,
+        "med": 631.20425
+      },
+      "type": "trend"
+    },
+    "http_req_blocked": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "min": 0.0182,
+        "med": 0.5735,
+        "max": 5.0623,
+        "p(90)": 1.987240000000001,
+        "p(95)": 2.47483,
+        "avg": 1.0008697674418603
+      }
+    },
+    "iterations": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 5,
+        "rate": 0.1636581749862207
+      }
+    },
+    "checks": {
+      "type": "rate",
+      "contains": "default",
+      "values": {
+        "rate": 1,
+        "passes": 86,
+        "fails": 0
+      }
+    },
+    "vus": {
+      "values": {
+        "value": 1,
+        "min": 1,
+        "max": 1
+      },
+      "type": "gauge",
+      "contains": "default"
+    },
+    "data_sent": {
+      "type": "counter",
+      "contains": "data",
+      "values": {
+        "count": 34242,
+        "rate": 1120.7966455756339
+      }
+    },
+    "vus_max": {
+      "type": "gauge",
+      "contains": "default",
+      "values": {
+        "value": 1,
+        "min": 1,
+        "max": 1
+      }
+    },
+    "http_reqs": {
+      "values": {
+        "count": 43,
+        "rate": 1.4074603048814982
+      },
+      "type": "counter",
+      "contains": "default"
+    },
+    "http_req_duration{expected_response:true}": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "max": 1197.989,
+        "p(90)": 738.51952,
+        "p(95)": 862.8416899999999,
+        "avg": 591.1902255813952,
+        "min": 404.4053,
+        "med": 582.8617
+      }
+    },
+    "data_received": {
+      "type": "counter",
+      "contains": "data",
+      "values": {
+        "rate": 66459.29364745443,
+        "count": 2030430
+      }
+    },
+    "http_req_sending": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(95)": 0.17793999999999982,
+        "avg": 0.07167906976744187,
+        "min": 0,
+        "med": 0,
+        "max": 2.3367,
+        "p(90)": 0
+      }
+    },
+    "http_req_receiving": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "min": 0,
+        "med": 4.7817,
+        "max": 61.7505,
+        "p(90)": 6.175820000000001,
+        "p(95)": 9.161699999999996,
+        "avg": 6.1998953488372095
+      }
+    },
+    "http_req_failed": {
+      "values": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 43
+      },
+      "type": "rate",
+      "contains": "default"
+    },
+    "http_req_duration": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(90)": 738.51952,
+        "p(95)": 862.8416899999999,
+        "avg": 591.1902255813952,
+        "min": 404.4053,
+        "med": 582.8617,
+        "max": 1197.989
+      }
+    }
+  },
+  "setup_data": {
+    "baseUrl": "http://127.0.0.1:8000",
+    "duration": "30s",
+    "label": "Sanity Test (1 VU / 30s)",
+    "mode": "auth",
+    "scenario": "sanity",
+    "startedAt": "2026-12-27T03:21:17.687Z",
+    "vus": 1
+  }
+}

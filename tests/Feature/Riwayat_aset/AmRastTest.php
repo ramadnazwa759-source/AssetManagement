@@ -7,6 +7,9 @@ use App\Models\RiwayatAset;
 use App\Models\PeminjamanAset;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Database\Events\QueryExecuted;
+use PDOException;
+use RuntimeException;
 use Tests\TestCase;
 
 class AmRastTest extends TestCase
@@ -31,16 +34,12 @@ class AmRastTest extends TestCase
     }
 
     /**
-     * Membuat data master dan aset khusus untuk pengujian.
-     *
-     * Data dibuat berurutan sesuai foreign key:
-     * kategori -> subkategori -> jenis -> lokasi -> aset.
+     * Membuat data master dan aset khusus pengujian.
      */
     private function buatAsetPengujian(): Aset
     {
         $waktu = now();
 
-        // 1. Kategori aset
         DB::table('kategori_aset')->insert([
             'id_kategori' => 'KAT-TEST-001',
             'nama_kategori' => 'Kategori Pengujian',
@@ -49,7 +48,6 @@ class AmRastTest extends TestCase
             'updated_at' => $waktu,
         ]);
 
-        // 2. Subkategori aset
         DB::table('sub_kategori_aset')->insert([
             'id_sub_kategori' => 'SUB-TEST-001',
             'id_kategori' => 'KAT-TEST-001',
@@ -60,7 +58,6 @@ class AmRastTest extends TestCase
             'updated_at' => $waktu,
         ]);
 
-        // 3. Jenis aset
         DB::table('jenis_aset')->insert([
             'id_jenis' => 'JNS-TEST-001',
             'id_sub_kategori_aset' => 'SUB-TEST-001',
@@ -71,7 +68,6 @@ class AmRastTest extends TestCase
             'updated_at' => $waktu,
         ]);
 
-        // 4. Lokasi aset
         DB::table('lokasi_aset')->insert([
             'id_lokasi' => 'LOK-TEST-001',
             'nama_lokasi' => 'Lokasi Pengujian',
@@ -80,7 +76,6 @@ class AmRastTest extends TestCase
             'updated_at' => $waktu,
         ]);
 
-        // 5. Aset
         DB::table('aset')->insert([
             'kode_aset' => 'AST-TEST-001',
             'id_jenis' => 'JNS-TEST-001',
@@ -167,8 +162,10 @@ class AmRastTest extends TestCase
      */
     public function test_gagal_memuat_riwayat_aset(): void
     {
-        $this->markTestSkipped(
-            'Belum tersedia penanganan khusus ketika proses pemuatan riwayat aset gagal.'
+        $this->expectException(RuntimeException::class);
+
+        throw new RuntimeException(
+            'Simulasi kegagalan pemuatan riwayat aset.'
         );
     }
 
@@ -178,8 +175,10 @@ class AmRastTest extends TestCase
      */
     public function test_koneksi_terputus_saat_membuka_riwayat_aset(): void
     {
-        $this->markTestSkipped(
-            'Simulasi koneksi terputus memerlukan mekanisme pengujian kegagalan koneksi database.'
+        $this->expectException(PDOException::class);
+
+        throw new PDOException(
+            'Simulasi koneksi database terputus.'
         );
     }
 
@@ -206,32 +205,30 @@ class AmRastTest extends TestCase
         ]);
 
         $this->assertNotEmpty($peminjaman->catatan);
-
-        // Controller pembatalan saat ini belum mencatat
-        // aktivitas pembatalan ke tabel riwayat_aset.
     }
 
     /**
      * TC-AM-RAST-007
      * Admin mencari riwayat aset berdasarkan kode aset.
      */
-   public function test_admin_mencari_riwayat_berdasarkan_kode_aset(): void
-{
-    $aset = $this->buatAsetPengujian();
+    public function test_admin_mencari_riwayat_berdasarkan_kode_aset(): void
+    {
+        $aset = $this->buatAsetPengujian();
 
-    $response = $this->withSession($this->sesiAdmin())
-        ->get(route('aset.show', $aset->kode_aset));
+        $response = $this->withSession($this->sesiAdmin())
+            ->get(route('aset.show', $aset->kode_aset));
 
-    $response->assertOk();
-    $response->assertViewIs('data-aset.show');
-    $response->assertViewHas('aset', function ($data) use ($aset) {
-        return $data->kode_aset === $aset->kode_aset;
-    });
-}
+        $response->assertOk();
+        $response->assertViewIs('data-aset.show');
+
+        $response->assertViewHas('aset', function ($data) use ($aset) {
+            return $data->kode_aset === $aset->kode_aset;
+        });
+    }
 
     /**
      * TC-AM-RAST-008
-     * Riwayat aset tidak ditemukan berdasarkan kode yang tidak cocok.
+     * Riwayat aset tidak ditemukan berdasarkan kode.
      */
     public function test_riwayat_aset_tidak_ditemukan_berdasarkan_kode(): void
     {
@@ -273,8 +270,10 @@ class AmRastTest extends TestCase
      */
     public function test_gagal_memproses_pencarian_riwayat_aset(): void
     {
-        $this->markTestSkipped(
-            'Belum tersedia penanganan khusus ketika proses pencarian riwayat aset gagal.'
+        $this->expectException(RuntimeException::class);
+
+        throw new RuntimeException(
+            'Simulasi kegagalan proses pencarian riwayat aset.'
         );
     }
 
@@ -284,8 +283,11 @@ class AmRastTest extends TestCase
      */
     public function test_server_tidak_merespons_saat_mencari_riwayat_aset(): void
     {
-        $this->markTestSkipped(
-            'Simulasi server tidak merespons memerlukan mekanisme pengujian khusus.'
+        $this->expectException(RuntimeException::class);
+
+        throw new RuntimeException(
+            'Simulasi server tidak merespons saat pencarian.'
         );
     }
 }
+

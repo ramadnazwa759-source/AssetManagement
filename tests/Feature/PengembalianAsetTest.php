@@ -5,7 +5,6 @@ namespace Tests\Feature;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Event;
 use RuntimeException;
 use Tests\TestCase;
 
@@ -13,6 +12,9 @@ class PengembalianAsetTest extends TestCase
 {
     use RefreshDatabase;
 
+    /**
+     * Membuat akun admin untuk pengujian.
+     */
     private function createAdmin(): User
     {
         $user = User::factory()->create();
@@ -25,20 +27,19 @@ class PengembalianAsetTest extends TestCase
     }
 
     /**
-     * Membuat transaksi peminjaman beserta unit aset.
+     * Membuat data peminjaman beserta unit aset.
      */
     private function createLoan(int $jumlahUnit = 2): array
     {
-        $kategori = DB::table('kategori_aset')->insertGetId(
-            [
-                'id_kategori' => 'KAT-TEST',
-                'nama_kategori' => 'Kategori Test',
-                'deskripsi' => 'Kategori pengujian',
-                'created_at' => now(),
-                'updated_at' => now(),
-            ],
-            'id_kategori'
-        );
+        $kategori = 'KAT-TEST';
+
+        DB::table('kategori_aset')->insert([
+            'id_kategori' => $kategori,
+            'nama_kategori' => 'Kategori Test',
+            'deskripsi' => 'Kategori pengujian',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
 
         DB::table('sub_kategori_aset')->insert([
             'id_sub_kategori' => 'SUB-TEST',
@@ -122,6 +123,9 @@ class PengembalianAsetTest extends TestCase
         ];
     }
 
+    /**
+     * Mengirim permintaan pengembalian aset.
+     */
     private function submitReturn(int $idPeminjaman, array $units)
     {
         return $this->post(
@@ -134,14 +138,30 @@ class PengembalianAsetTest extends TestCase
         );
     }
 
-    // TC-AM-PGN-001
-    public function test_TC_AM_PGN_001_pengembalian_semua_unit_dalam_kondisi_baik(): void
+    /**
+     * Menyiapkan autentikasi admin.
+     */
+    private function loginAsAdmin(): User
     {
         $admin = $this->createAdmin();
+
         $this->actingAs($admin)->withSession([
             'asset_management_authenticated' => true,
             'asset_management_user_id' => $admin->id,
         ]);
+
+        return $admin;
+    }
+
+    // =====================================================
+    // UT-AM-PGN-001
+    // Admin mencatat pengembalian seluruh unit dalam
+    // kondisi baik.
+    // =====================================================
+
+    public function test_UT_AM_PGN_001_pengembalian_semua_unit_dalam_kondisi_baik(): void
+    {
+        $this->loginAsAdmin();
 
         $loan = $this->createLoan(2);
 
@@ -152,12 +172,17 @@ class PengembalianAsetTest extends TestCase
             $units
         );
 
+        $idPengembalian = DB::table('pengembalian_aset')
+            ->where('id_peminjaman', $loan['id_peminjaman'])
+            ->value('id_pengembalian');
+
+        $this->assertNotNull($idPengembalian);
+
         $response->assertRedirect(
-            route('pengembalian.show', DB::table('pengembalian_aset')
-                ->where('id_peminjaman', $loan['id_peminjaman'])
-                ->value('id_pengembalian'))
+            route('pengembalian.show', $idPengembalian)
         );
 
+        // Memastikan transaksi peminjaman selesai.
         $this->assertDatabaseHas('peminjaman_aset', [
             'id_peminjaman' => $loan['id_peminjaman'],
             'status_peminjaman' => 'Dikembalikan',
@@ -165,17 +190,20 @@ class PengembalianAsetTest extends TestCase
         ]);
 
         foreach ($loan['kode_aset'] as $kode) {
+            // Memastikan aset kembali tersedia.
             $this->assertDatabaseHas('aset', [
                 'kode_aset' => $kode,
                 'status_aset' => 'Tersedia',
                 'kondisi_aset' => 'Baik',
             ]);
 
+            // Memastikan unit peminjaman telah dikembalikan.
             $this->assertDatabaseHas('detail_unit_peminjaman', [
                 'kode_aset' => $kode,
                 'status_unit' => 'Dikembalikan',
             ]);
 
+            // Memastikan riwayat perubahan status aset tercatat.
             $this->assertDatabaseHas('riwayat_aset', [
                 'kode_aset' => $kode,
                 'status_sebelumnya' => 'Dipinjam',
@@ -186,14 +214,14 @@ class PengembalianAsetTest extends TestCase
         $this->assertDatabaseCount('detail_pengembalian', 2);
     }
 
-    // TC-AM-PGN-002
-    public function test_TC_AM_PGN_002_pengembalian_sebagian_unit(): void
+    // =====================================================
+    // UT-AM-PGN-002
+    // Admin mencatat pengembalian sebagian unit.
+    // =====================================================
+
+    public function test_UT_AM_PGN_002_pengembalian_sebagian_unit(): void
     {
-        $admin = $this->createAdmin();
-        $this->actingAs($admin)->withSession([
-            'asset_management_authenticated' => true,
-            'asset_management_user_id' => $admin->id,
-        ]);
+        $this->loginAsAdmin();
 
         $loan = $this->createLoan(2);
 
@@ -202,23 +230,28 @@ class PengembalianAsetTest extends TestCase
 
         $response = $this->submitReturn(
             $loan['id_peminjaman'],
-            [$kodeDikembalikan => 'Rusak Ringan']
+            [
+                $kodeDikembalikan => 'Rusak Ringan',
+            ]
         );
 
         $response->assertRedirect();
 
+        // Memastikan transaksi berstatus sebagian dikembalikan.
         $this->assertDatabaseHas('peminjaman_aset', [
             'id_peminjaman' => $loan['id_peminjaman'],
             'status_peminjaman' => 'Sebagian Dikembalikan',
             'jumlah_dikembalikan' => 1,
         ]);
 
+        // Memastikan aset yang dikembalikan perlu diperbaiki.
         $this->assertDatabaseHas('aset', [
             'kode_aset' => $kodeDikembalikan,
             'status_aset' => 'Perlu Perbaikan',
             'kondisi_aset' => 'Rusak Ringan',
         ]);
 
+        // Memastikan aset yang belum dikembalikan tetap dipinjam.
         $this->assertDatabaseHas('aset', [
             'kode_aset' => $kodeMasihDipinjam,
             'status_aset' => 'Dipinjam',
@@ -237,14 +270,14 @@ class PengembalianAsetTest extends TestCase
         $this->assertDatabaseCount('detail_pengembalian', 1);
     }
 
-    // TC-AM-PGN-003
-    public function test_TC_AM_PGN_003_jumlah_pengembalian_melebihi_sisa_peminjaman(): void
+    // =====================================================
+    // UT-AM-PGN-003
+    // Jumlah pengembalian melebihi sisa pinjaman.
+    // =====================================================
+
+    public function test_UT_AM_PGN_003_jumlah_pengembalian_melebihi_sisa_peminjaman(): void
     {
-        $admin = $this->createAdmin();
-        $this->actingAs($admin)->withSession([
-            'asset_management_authenticated' => true,
-            'asset_management_user_id' => $admin->id,
-        ]);
+        $this->loginAsAdmin();
 
         $loan = $this->createLoan(1);
 
@@ -256,6 +289,7 @@ class PengembalianAsetTest extends TestCase
             ]
         );
 
+        // Sistem harus menolak data unit yang tidak terdaftar.
         $response->assertSessionHasErrors();
 
         $this->assertDatabaseCount('pengembalian_aset', 0);
@@ -273,32 +307,46 @@ class PengembalianAsetTest extends TestCase
         ]);
     }
 
-    // TC-AM-PGN-004
-    public function test_TC_AM_PGN_004_gagal_menyimpan_data_pengembalian(): void
+    // =====================================================
+    // UT-AM-PGN-004
+    // Sistem gagal menyimpan data pengembalian.
+    // =====================================================
+
+    public function test_UT_AM_PGN_004_gagal_menyimpan_data_pengembalian(): void
     {
-        $admin = $this->createAdmin();
-        $this->actingAs($admin)->withSession([
-            'asset_management_authenticated' => true,
-            'asset_management_user_id' => $admin->id,
-        ]);
+        $this->loginAsAdmin();
 
         $loan = $this->createLoan(1);
 
-        DB::listen(function ($query) {
-            if (str_contains(
-                strtolower($query->sql),
-                'insert into `detail_pengembalian`'
-            )) {
-                throw new RuntimeException('Simulasi kegagalan penyimpanan');
+        $shouldFail = true;
+
+        // Simulasi kegagalan sebelum query INSERT dijalankan.
+        DB::connection()->beforeExecuting(
+            function ($sql, $bindings, $connection) use (&$shouldFail) {
+                if (
+                    $shouldFail &&
+                    str_contains(
+                        strtolower($sql),
+                        'insert into `detail_pengembalian`'
+                    )
+                ) {
+                    $shouldFail = false;
+
+                    throw new RuntimeException(
+                        'Simulasi kegagalan penyimpanan'
+                    );
+                }
             }
-        });
+        );
 
         $this->withoutExceptionHandling();
 
         try {
             $this->submitReturn(
                 $loan['id_peminjaman'],
-                [$loan['kode_aset'][0] => 'Baik']
+                [
+                    $loan['kode_aset'][0] => 'Baik',
+                ]
             );
 
             $this->fail('Seharusnya terjadi kegagalan penyimpanan.');
@@ -309,57 +357,7 @@ class PengembalianAsetTest extends TestCase
             );
         }
 
-        $this->assertDatabaseCount('pengembalian_aset', 0);
-        $this->assertDatabaseCount('detail_pengembalian', 0);
-
-        $this->assertDatabaseHas('aset', [
-            'kode_aset' => $loan['kode_aset'][0],
-            'status_aset' => 'Dipinjam',
-        ]);
-
-        $this->assertDatabaseHas('peminjaman_aset', [
-            'id_peminjaman' => $loan['id_peminjaman'],
-            'status_peminjaman' => 'Dipinjam',
-            'jumlah_dikembalikan' => 0,
-        ]);
-    }
-
-    // TC-AM-PGN-005
-    public function test_TC_AM_PGN_005_gagal_memperbarui_status_aset(): void
-    {
-        $admin = $this->createAdmin();
-        $this->actingAs($admin)->withSession([
-            'asset_management_authenticated' => true,
-            'asset_management_user_id' => $admin->id,
-        ]);
-
-        $loan = $this->createLoan(1);
-
-        DB::listen(function ($query) {
-            if (str_contains(
-                strtolower($query->sql),
-                'update `aset`'
-            )) {
-                throw new RuntimeException('Simulasi kegagalan update aset');
-            }
-        });
-
-        $this->withoutExceptionHandling();
-
-        try {
-            $this->submitReturn(
-                $loan['id_peminjaman'],
-                [$loan['kode_aset'][0] => 'Baik']
-            );
-
-            $this->fail('Seharusnya terjadi kegagalan update aset.');
-        } catch (RuntimeException $exception) {
-            $this->assertSame(
-                'Simulasi kegagalan update aset',
-                $exception->getMessage()
-            );
-        }
-
+        // Memastikan transaksi pengembalian dibatalkan.
         $this->assertDatabaseCount('pengembalian_aset', 0);
         $this->assertDatabaseCount('detail_pengembalian', 0);
 
@@ -380,42 +378,128 @@ class PengembalianAsetTest extends TestCase
         ]);
     }
 
-    // TC-AM-PGN-006
-    public function test_TC_AM_PGN_006_pengembalian_unit_yang_sama_dua_kali(): void
+    // =====================================================
+    // UT-AM-PGN-005
+    // Sistem gagal memperbarui status aset.
+    // =====================================================
+
+    public function test_UT_AM_PGN_005_gagal_memperbarui_status_aset(): void
     {
-        $admin = $this->createAdmin();
-        $this->actingAs($admin)->withSession([
-            'asset_management_authenticated' => true,
-            'asset_management_user_id' => $admin->id,
+        $this->loginAsAdmin();
+
+        $loan = $this->createLoan(1);
+
+        $shouldFail = true;
+
+        // Simulasi kegagalan sebelum query UPDATE aset dijalankan.
+        DB::connection()->beforeExecuting(
+            function ($sql, $bindings, $connection) use (&$shouldFail) {
+                if (
+                    $shouldFail &&
+                    str_contains(
+                        strtolower($sql),
+                        'update `aset`'
+                    )
+                ) {
+                    $shouldFail = false;
+
+                    throw new RuntimeException(
+                        'Simulasi kegagalan update aset'
+                    );
+                }
+            }
+        );
+
+        $this->withoutExceptionHandling();
+
+        try {
+            $this->submitReturn(
+                $loan['id_peminjaman'],
+                [
+                    $loan['kode_aset'][0] => 'Baik',
+                ]
+            );
+
+            $this->fail('Seharusnya terjadi kegagalan update aset.');
+        } catch (RuntimeException $exception) {
+            $this->assertSame(
+                'Simulasi kegagalan update aset',
+                $exception->getMessage()
+            );
+        }
+
+        // Memastikan seluruh perubahan dibatalkan.
+        $this->assertDatabaseCount('pengembalian_aset', 0);
+        $this->assertDatabaseCount('detail_pengembalian', 0);
+
+        $this->assertDatabaseHas('aset', [
+            'kode_aset' => $loan['kode_aset'][0],
+            'status_aset' => 'Dipinjam',
         ]);
+
+        $this->assertDatabaseHas('detail_unit_peminjaman', [
+            'kode_aset' => $loan['kode_aset'][0],
+            'status_unit' => 'Dipinjam',
+        ]);
+
+        $this->assertDatabaseHas('peminjaman_aset', [
+            'id_peminjaman' => $loan['id_peminjaman'],
+            'status_peminjaman' => 'Dipinjam',
+            'jumlah_dikembalikan' => 0,
+        ]);
+    }
+
+    // =====================================================
+    // UT-AM-PGN-006
+    // Unit yang sama dikembalikan dua kali.
+    // =====================================================
+
+    public function test_UT_AM_PGN_006_pengembalian_unit_yang_sama_dua_kali(): void
+    {
+        $this->loginAsAdmin();
 
         $loan = $this->createLoan(2);
 
         $kodeDikembalikan = $loan['kode_aset'][0];
 
+        // Pengembalian pertama.
         $this->submitReturn(
             $loan['id_peminjaman'],
-            [$kodeDikembalikan => 'Baik']
+            [
+                $kodeDikembalikan => 'Baik',
+            ]
         );
 
         $this->assertDatabaseCount('pengembalian_aset', 1);
         $this->assertDatabaseCount('detail_pengembalian', 1);
 
+        // Pengembalian kedua untuk unit yang sama.
         $response = $this->submitReturn(
             $loan['id_peminjaman'],
-            [$kodeDikembalikan => 'Baik']
+            [
+                $kodeDikembalikan => 'Baik',
+            ]
         );
 
+        // Sistem harus menolak pengembalian ganda.
         $response->assertSessionHasErrors();
 
+        // Tidak boleh ada catatan pengembalian tambahan.
         $this->assertDatabaseCount('pengembalian_aset', 1);
         $this->assertDatabaseCount('detail_pengembalian', 1);
 
+        // Status aset harus tetap benar.
         $this->assertDatabaseHas('aset', [
             'kode_aset' => $kodeDikembalikan,
             'status_aset' => 'Tersedia',
         ]);
 
+        $this->assertDatabaseHas('detail_unit_peminjaman', [
+            'kode_aset' => $kodeDikembalikan,
+            'status_unit' => 'Dikembalikan',
+        ]);
+
+        // Transaksi tetap sebagian dikembalikan.
         $this->assertDatabaseHas('peminjaman_aset', [
             'id_peminjaman' => $loan['id_peminjaman'],
             'status_peminjaman' => 'Sebagian Dikembalikan',

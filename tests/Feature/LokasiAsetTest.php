@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Aset;
 use App\Models\LokasiAset;
 use App\Models\User;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -72,6 +73,37 @@ class LokasiAsetTest extends TestCase
         ]);
     }
 
+    /**
+     * Membuat simulasi kegagalan pada query tertentu.
+     */
+    
+    private function gagalkanQuery(
+        string $bagianSql,
+        \Throwable $exception
+    ): void {
+        $sudahGagal = false;
+
+        DB::connection()->beforeExecuting(
+            function ($query) use (
+                $bagianSql,
+                $exception,
+                &$sudahGagal
+            ) {
+                if (
+                    !$sudahGagal &&
+                    str_contains(
+                        strtolower($query),
+                        strtolower($bagianSql)
+                    )
+                ) {
+                    $sudahGagal = true;
+
+                    throw $exception;
+                }
+            }
+        );
+    }
+
     // TC-AM-LOK-001
     public function test_TC_AM_LOK_001_admin_melihat_daftar_lokasi(): void
     {
@@ -106,6 +138,57 @@ class LokasiAsetTest extends TestCase
         $this->assertDatabaseCount('lokasi_aset', 2);
     }
 
+    // TC-AM-LOK-004
+    public function test_TC_AM_LOK_004_gagal_memuat_data_lokasi_dari_database(): void
+    {
+        $this->buatLokasi('Gudang Utama');
+
+        $this->gagalkanQuery(
+            'from `lokasi_aset`',
+            new QueryException(
+                'mysql',
+                'select * from `lokasi_aset`',
+                [],
+                new \RuntimeException('Simulasi kegagalan query database.')
+            )
+        );
+
+        $response = $this->get(route('lokasi.index'));
+
+        $response->assertOk()
+            ->assertViewHas(
+                'error',
+                'Data lokasi gagal dimuat. Silakan coba kembali.'
+            );
+
+        $this->assertDatabaseHas('lokasi_aset', [
+            'nama_lokasi' => 'Gudang Utama',
+        ]);
+    }
+
+    // TC-AM-LOK-005
+    public function test_TC_AM_LOK_005_exception_tak_terduga_saat_memuat_daftar_lokasi(): void
+    {
+        $this->buatLokasi('Gudang Utama');
+
+        $this->gagalkanQuery(
+            'from `lokasi_aset`',
+            new \RuntimeException('Simulasi exception tak terduga.')
+        );
+
+        $response = $this->get(route('lokasi.index'));
+
+        $response->assertOk()
+            ->assertViewHas(
+                'error',
+                'Terjadi kesalahan sistem. Silakan coba kembali.'
+            );
+
+        $this->assertDatabaseHas('lokasi_aset', [
+            'nama_lokasi' => 'Gudang Utama',
+        ]);
+    }
+
     // TC-AM-LOK-006
     public function test_TC_AM_LOK_006_admin_berhasil_menambahkan_lokasi(): void
     {
@@ -121,6 +204,20 @@ class LokasiAsetTest extends TestCase
             'nama_lokasi' => 'Basecamp',
             'deskripsi' => 'Lokasi utama',
         ]);
+    }
+
+        // TC-AM-LOK-007
+    public function test_TC_AM_LOK_007_admin_membatalkan_penambahan_lokasi(): void
+    {
+        $response = $this->get(route('lokasi.create'));
+
+        $response->assertOk()
+            ->assertSee('Tambah Lokasi Aset')
+            ->assertSee('Batal')
+            ->assertSee(route('lokasi.index'));
+
+        // Tidak ada data lokasi baru yang disimpan.
+        $this->assertDatabaseCount('lokasi_aset', 0);
     }
 
     // TC-AM-LOK-008
@@ -154,6 +251,31 @@ class LokasiAsetTest extends TestCase
         $this->assertDatabaseCount('lokasi_aset', 0);
     }
 
+    // TC-AM-LOK-010
+    public function test_TC_AM_LOK_010_gagal_menyimpan_lokasi_baru(): void
+    {
+        $this->gagalkanQuery(
+            'insert into `lokasi_aset`',
+            new \RuntimeException('Simulasi kegagalan insert lokasi.')
+        );
+
+        $response = $this->post(route('lokasi.store'), [
+            'nama_lokasi' => 'Basecamp Baru',
+            'deskripsi' => 'Lokasi pengujian',
+        ]);
+
+        $response->assertSessionHas(
+            'error',
+            'Lokasi gagal ditambahkan. Silakan coba kembali.'
+        );
+
+        $this->assertDatabaseMissing('lokasi_aset', [
+            'nama_lokasi' => 'Basecamp Baru',
+        ]);
+
+        $this->assertDatabaseCount('lokasi_aset', 0);
+    }
+
     // TC-AM-LOK-011
     public function test_TC_AM_LOK_011_admin_berhasil_mengubah_lokasi(): void
     {
@@ -175,6 +297,30 @@ class LokasiAsetTest extends TestCase
             'nama_lokasi' => 'Gudang Baru',
             'deskripsi' => 'Deskripsi terbaru',
         ]);
+    }
+
+        // TC-AM-LOK-012
+    public function test_TC_AM_LOK_012_admin_membatalkan_perubahan_lokasi(): void
+    {
+        $lokasi = $this->buatLokasi('Basecamp');
+
+        $response = $this->get(
+            route('lokasi.edit', $lokasi->id_lokasi)
+        );
+
+        $response->assertOk()
+            ->assertSee('Update Lokasi Aset')
+            ->assertSee('Batal')
+            ->assertSee(route('lokasi.index'));
+
+        // Data tetap sama seperti sebelum proses edit.
+        $this->assertDatabaseHas('lokasi_aset', [
+            'id_lokasi' => $lokasi->id_lokasi,
+            'nama_lokasi' => 'Basecamp',
+            'deskripsi' => 'Lokasi pengujian',
+        ]);
+
+        $this->assertDatabaseCount('lokasi_aset', 1);
     }
 
     // TC-AM-LOK-013
@@ -209,6 +355,41 @@ class LokasiAsetTest extends TestCase
         $response = $this->get(route('lokasi.edit', 'LOK-TIDAK-ADA'));
 
         $response->assertNotFound();
+    }
+
+    // TC-AM-LOK-015
+    public function test_TC_AM_LOK_015_gagal_menyimpan_perubahan_lokasi(): void
+    {
+        $lokasi = $this->buatLokasi('Gudang Lama');
+
+        $this->gagalkanQuery(
+            'update `lokasi_aset`',
+            new \RuntimeException('Simulasi kegagalan update lokasi.')
+        );
+
+        $response = $this->put(
+            route('lokasi.update', $lokasi->id_lokasi),
+            [
+                'nama_lokasi' => 'Gudang Baru',
+                'deskripsi' => 'Deskripsi terbaru',
+            ]
+        );
+
+        $response->assertSessionHas(
+            'error',
+            'Perubahan lokasi gagal disimpan. Silakan coba kembali.'
+        );
+
+        $this->assertDatabaseHas('lokasi_aset', [
+            'id_lokasi' => $lokasi->id_lokasi,
+            'nama_lokasi' => 'Gudang Lama',
+            'deskripsi' => 'Lokasi pengujian',
+        ]);
+
+        $this->assertDatabaseMissing('lokasi_aset', [
+            'id_lokasi' => $lokasi->id_lokasi,
+            'nama_lokasi' => 'Gudang Baru',
+        ]);
     }
 
     // TC-AM-LOK-016
@@ -267,6 +448,31 @@ class LokasiAsetTest extends TestCase
             ->assertSee('tidak ditemukan');
     }
 
+    // TC-AM-LOK-020
+    public function test_TC_AM_LOK_020_gagal_melakukan_pencarian_lokasi(): void
+    {
+        $this->buatLokasi('Gudang Utama');
+
+        $this->gagalkanQuery(
+            'from `lokasi_aset`',
+            new \RuntimeException('Simulasi kegagalan pencarian.')
+        );
+
+        $response = $this->get(route('lokasi.index', [
+            'search' => 'Gudang',
+        ]));
+
+        $response->assertOk()
+            ->assertViewHas(
+                'error',
+                'Pencarian gagal dilakukan. Silakan coba kembali.'
+            );
+
+        $this->assertDatabaseHas('lokasi_aset', [
+            'nama_lokasi' => 'Gudang Utama',
+        ]);
+    }
+
     // TC-AM-LOK-021
     public function test_TC_AM_LOK_021_admin_berhasil_menghapus_lokasi(): void
     {
@@ -281,6 +487,27 @@ class LokasiAsetTest extends TestCase
         $this->assertDatabaseMissing('lokasi_aset', [
             'id_lokasi' => $lokasi->id_lokasi,
         ]);
+    }
+
+        // TC-AM-LOK-022
+    public function test_TC_AM_LOK_022_admin_membatalkan_penghapusan_lokasi(): void
+    {
+        $lokasi = $this->buatLokasi('Pos Outbound');
+
+        $response = $this->get(route('lokasi.index'));
+
+        $response->assertOk()
+            ->assertSee('Konfirmasi Hapus Lokasi')
+            ->assertSee('Batal')
+            ->assertSee('closeDeleteModal()', false);
+
+        // Lokasi tetap tersimpan karena tidak ada request DELETE.
+        $this->assertDatabaseHas('lokasi_aset', [
+            'id_lokasi' => $lokasi->id_lokasi,
+            'nama_lokasi' => 'Pos Outbound',
+        ]);
+
+        $this->assertDatabaseCount('lokasi_aset', 1);
     }
 
     // TC-AM-LOK-023
@@ -313,5 +540,31 @@ class LokasiAsetTest extends TestCase
         );
 
         $response->assertNotFound();
+    }
+
+    // TC-AM-LOK-025
+    public function test_TC_AM_LOK_025_gagal_menghapus_lokasi(): void
+    {
+        $lokasi = $this->buatLokasi('Gudang Utama');
+
+        $this->gagalkanQuery(
+            'delete from `lokasi_aset`',
+            new \RuntimeException('Simulasi kegagalan delete lokasi.')
+        );
+
+        $response = $this->delete(
+            route('lokasi.destroy', $lokasi->id_lokasi)
+        );
+
+        $response->assertRedirect(route('lokasi.index'))
+            ->assertSessionHas(
+                'error',
+                'Lokasi gagal dihapus. Silakan coba kembali.'
+            );
+
+        $this->assertDatabaseHas('lokasi_aset', [
+            'id_lokasi' => $lokasi->id_lokasi,
+            'nama_lokasi' => 'Gudang Utama',
+        ]);
     }
 }

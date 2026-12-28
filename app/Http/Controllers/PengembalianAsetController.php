@@ -8,6 +8,7 @@ use App\Models\DetailUnitPeminjaman;
 use App\Models\PengembalianAset;
 use App\Models\DetailPengembalian;
 use App\Models\PeminjamanAset;
+use App\Models\RiwayatAset;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -274,6 +275,21 @@ class PengembalianAsetController extends Controller
                     'status_unit' => 'Dikembalikan',
                     'tanggal_dikembalikan' => $validated['tanggal_pengembalian'],
                 ]);
+
+                // Mencatat perubahan kondisi dan status aset ke riwayat.
+                RiwayatAset::create([
+                    'kode_aset' => $unit->kode_aset,
+                    'jenis_aktivitas' => 'Pengembalian',
+                    'tanggal_aktivitas' => Carbon::parse(
+                        $validated['tanggal_pengembalian']
+                    )->startOfDay(),
+                    'kondisi_sebelumnya' => $dataAset->kondisi_aset,
+                    'kondisi_sesudahnya' => $kondisiAset,
+                    'status_sebelumnya' => $dataAset->status_aset,
+                    'status_sesudahnya' => $statusAset,
+                    'keterangan' => 'Pengembalian aset dari transaksi '
+                        . $peminjaman->kode_peminjaman,
+                ]);
             }
 
             // Menghitung jumlah unit yang sudah dikembalikan
@@ -319,13 +335,6 @@ class PengembalianAsetController extends Controller
                 'jumlah_dikembalikan' => $totalDikembalikan,
                 'status_peminjaman' => $statusPeminjaman,
             ]);
-
-            /*
-             * PENCATATAN RIWAYAT ASET
-             *
-             * Bagian ini perlu ditambahkan setelah struktur tabel
-             * dan model RiwayatAset diketahui.
-             */
 
             return $pengembalian;
         });

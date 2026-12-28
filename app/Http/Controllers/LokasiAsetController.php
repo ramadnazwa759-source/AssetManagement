@@ -7,12 +7,15 @@ use App\Models\DetailUnitPeminjaman;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Database\QueryException;
+use Throwable;
 
 class LokasiAsetController extends Controller
 {
     /**
      * Menampilkan daftar lokasi aset dan pencarian.
      */
+
     public function index(Request $request)
     {
         $search = trim((string) $request->input('search', ''));
@@ -23,24 +26,54 @@ class LokasiAsetController extends Controller
             $search = mb_substr($search, 0, 100);
         }
 
-        $query = LokasiAset::query();
+        try {
+            $query = LokasiAset::query();
 
-        // VR-AM-LOK-002
-        // Data hanya diambil dari database.
-        if ($search !== '') {
-            $query->where(
-                'nama_lokasi',
-                'like',
-                '%' . $search . '%'
+            // VR-AM-LOK-002
+            // Data hanya diambil dari database.
+            if ($search !== '') {
+                $query->where(
+                    'nama_lokasi',
+                    'like',
+                    '%' . $search . '%'
+                );
+            }
+
+            $lokasi = $query
+                ->orderBy('nama_lokasi')
+                ->get();
+
+            return view(
+                'lokasi.index',
+                compact('lokasi', 'search')
             );
+
+        } catch (QueryException $e) {
+            report($e);
+
+            $lokasi = collect();
+
+            $pesan = $search !== ''
+                ? 'Pencarian gagal dilakukan. Silakan coba kembali.'
+                : 'Data lokasi gagal dimuat. Silakan coba kembali.';
+
+            return view('lokasi.index', compact('lokasi', 'search'))
+                ->with('error', $pesan);
+
+        } catch (Throwable $e) {
+            report($e);
+
+            $lokasi = collect();
+
+            $pesan = $search !== ''
+                ? 'Pencarian gagal dilakukan. Silakan coba kembali.'
+                : 'Terjadi kesalahan sistem. Silakan coba kembali.';
+
+            return view('lokasi.index', compact('lokasi', 'search'))
+                ->with('error', $pesan);
         }
-
-        $lokasi = $query
-            ->orderBy('nama_lokasi')
-            ->get();
-
-        return view('lokasi.index', compact('lokasi', 'search'));
     }
+
 
     /**
      * Menampilkan form tambah lokasi.
@@ -133,57 +166,69 @@ class LokasiAsetController extends Controller
                 'Nama lokasi tersebut sudah digunakan.',
         ]);
 
-        /*
-         * Membuat ID lokasi otomatis dengan format:
-         *
-         * LOK-001
-         * LOK-002
-         * LOK-003
-         * dan seterusnya.
-         *
-         * Nomor berikutnya diambil dari ID lokasi
-         * terbesar yang sudah tersimpan.
-         */
-        $lastLokasi = LokasiAset::where(
-            'id_lokasi',
-            'like',
-            'LOK-%'
-        )
-            ->orderByRaw(
-                'CAST(SUBSTRING(id_lokasi, 5) AS UNSIGNED) DESC'
+        try {
+            /*
+             * Membuat ID lokasi otomatis dengan format:
+             *
+             * LOK-001
+             * LOK-002
+             * LOK-003
+             * dan seterusnya.
+             *
+             * Nomor berikutnya diambil dari ID lokasi
+             * terbesar yang sudah tersimpan.
+             */
+            $lastLokasi = LokasiAset::where(
+                'id_lokasi',
+                'like',
+                'LOK-%'
             )
-            ->first();
+                ->orderByRaw(
+                    'CAST(SUBSTRING(id_lokasi, 5) AS UNSIGNED) DESC'
+                )
+                ->first();
 
-        if ($lastLokasi) {
-            $nomorTerakhir = (int) substr(
-                $lastLokasi->id_lokasi,
-                4
+            if ($lastLokasi) {
+                $nomorTerakhir = (int) substr(
+                    $lastLokasi->id_lokasi,
+                    4
+                );
+
+                $nomorBaru = $nomorTerakhir + 1;
+            } else {
+                $nomorBaru = 1;
+            }
+
+            $idLokasi = 'LOK-' . str_pad(
+                $nomorBaru,
+                3,
+                '0',
+                STR_PAD_LEFT
             );
 
-            $nomorBaru = $nomorTerakhir + 1;
-        } else {
-            $nomorBaru = 1;
+            LokasiAset::create([
+                'id_lokasi' => $idLokasi,
+                'nama_lokasi' => $namaLokasi,
+                'deskripsi' => $request->input('deskripsi'),
+            ]);
+
+            return redirect()
+                ->route('lokasi.index')
+                ->with(
+                    'success',
+                    'Lokasi berhasil ditambahkan.'
+                );
+
+        } catch (Throwable $e) {
+            report($e);
+
+            return back()
+                ->withInput()
+                ->with(
+                    'error',
+                    'Lokasi gagal ditambahkan. Silakan coba kembali.'
+                );
         }
-
-        $idLokasi = 'LOK-' . str_pad(
-            $nomorBaru,
-            3,
-            '0',
-            STR_PAD_LEFT
-        );
-
-        LokasiAset::create([
-            'id_lokasi' => $idLokasi,
-            'nama_lokasi' => $namaLokasi,
-            'deskripsi' => $request->input('deskripsi'),
-        ]);
-
-        return redirect()
-            ->route('lokasi.index')
-            ->with(
-                'success',
-                'Lokasi berhasil ditambahkan.'
-            );
     }
 
     /**
@@ -276,60 +321,83 @@ class LokasiAsetController extends Controller
                 'Nama lokasi tersebut sudah digunakan.',
         ]);
 
-        $lokasi->update([
-            'nama_lokasi' => $namaLokasi,
-            'deskripsi' => $request->input('deskripsi'),
-        ]);
+        try {
+            $lokasi->update([
+                'nama_lokasi' => $namaLokasi,
+                'deskripsi' => $request->input('deskripsi'),
+            ]);
 
-        return redirect()
-            ->route('lokasi.index')
-            ->with(
-                'success',
-                'Lokasi berhasil diubah.'
-            );
+            return redirect()
+                ->route('lokasi.index')
+                ->with(
+                    'success',
+                    'Lokasi berhasil diubah.'
+                );
+
+        } catch (Throwable $e) {
+            report($e);
+
+            return back()
+                ->withInput()
+                ->with(
+                    'error',
+                    'Perubahan lokasi gagal disimpan. Silakan coba kembali.'
+                );
+        }
     }
 
-    
-        /**
-         * Menghapus lokasi.
-         */
-        public function destroy($id)
+    /**
+     * Menghapus lokasi.
+     */
+    public function destroy($id)
     {
         // VR-AM-LOK-020
         $lokasi = LokasiAset::findOrFail($id);
 
-        // Periksa apakah terdapat unit aset dari lokasi ini
-        // yang masih dalam status Dipinjam.
-        $masihDipinjam = DetailUnitPeminjaman::where(
-            'status_unit',
-            'Dipinjam'
-        )
-            ->whereHas('aset', function ($query) use ($id) {
-                $query->where('id_lokasi', $id);
-            })
-            ->exists();
+        try {
+            // Periksa apakah terdapat unit aset dari lokasi ini
+            // yang masih dalam status Dipinjam.
+            $masihDipinjam = DetailUnitPeminjaman::where(
+                'status_unit',
+                'Dipinjam'
+            )
+                ->whereHas('aset', function ($query) use ($id) {
+                    $query->where('id_lokasi', $id);
+                })
+                ->exists();
 
-        // Tolak penghapusan jika masih ada aset yang dipinjam.
-        if ($masihDipinjam) {
+            // Tolak penghapusan jika masih ada aset yang dipinjam.
+            if ($masihDipinjam) {
+                return redirect()
+                    ->route('lokasi.index')
+                    ->with(
+                        'error',
+                        'Lokasi tidak dapat dihapus karena masih terdapat aset yang sedang dipinjam. Selesaikan pengembalian aset terlebih dahulu.'
+                    );
+            }
+
+            DB::transaction(function () use ($lokasi) {
+                // Data aset tetap dipertahankan.
+                // Foreign key ON DELETE SET NULL akan mengosongkan id_lokasi.
+                $lokasi->delete();
+            });
+
+            return redirect()
+                ->route('lokasi.index')
+                ->with(
+                    'success',
+                    'Lokasi berhasil dihapus. Data aset tetap dipertahankan dan lokasi perlu ditentukan kembali.'
+                );
+
+        } catch (Throwable $e) {
+            report($e);
+
             return redirect()
                 ->route('lokasi.index')
                 ->with(
                     'error',
-                    'Lokasi tidak dapat dihapus karena masih terdapat aset yang sedang dipinjam. Selesaikan pengembalian aset terlebih dahulu.'
+                    'Lokasi gagal dihapus. Silakan coba kembali.'
                 );
         }
-
-        DB::transaction(function () use ($lokasi) {
-            // Data aset tetap dipertahankan.
-            // Foreign key ON DELETE SET NULL akan mengosongkan id_lokasi.
-            $lokasi->delete();
-        });
-
-        return redirect()
-            ->route('lokasi.index')
-            ->with(
-                'success',
-                'Lokasi berhasil dihapus. Data aset tetap dipertahankan dan lokasi perlu ditentukan kembali.'
-            );
     }
 }

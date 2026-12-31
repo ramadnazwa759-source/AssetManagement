@@ -282,86 +282,89 @@ class AsetController extends Controller
         );
     }
 
-    /**
-     * Memperbarui informasi Unit Aset.
-     *
-     * Admin dapat mengubah:
-     * - Lokasi
-     * - Tanggal beli
-     * - Kondisi aset
-     * - Status aset
-     * - Gambar
-     * - Keterangan
-     *
-     * Status Dipinjam hanya diatur melalui transaksi peminjaman.
-     */
-    public function update(Request $request, string $id)
+     public function update(Request $request, string $id)
     {
-        $aset = Aset::findOrFail($id);
+        $aset = Aset::with('jenis')->findOrFail($id);
 
-    // Aturan validasi dasar.
-    $rules = [
-        'id_lokasi' => [
-            'required',
-            'string',
-            'exists:lokasi_aset,id_lokasi',
-        ],
+        // Aturan validasi dasar.
+        $rules = [
+            'id_lokasi' => [
+                'required',
+                'string',
+                'exists:lokasi_aset,id_lokasi',
+            ],
 
-        'tanggal_beli' => [
-            'nullable',
-            'date',
-        ],
+            'tanggal_beli' => [
+                'nullable',
+                'date',
+            ],
 
-        'gambar' => [
-            'nullable',
-            'image',
-            'mimes:jpg,jpeg,png,webp',
-            'max:2048',
-        ],
+            'gambar' => [
+                'nullable',
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'max:2048',
+            ],
 
-        'keterangan' => [
-            'nullable',
-            'string',
-        ],
-    ];
-
-    // Kondisi dan status hanya divalidasi jika aset
-    // tidak sedang dipinjam.
-    if ($aset->status_aset !== 'Dipinjam') {
-        $rules['kondisi_aset'] = [
-            'required',
-            Rule::in([
-                'Baik',
-                'Rusak Ringan',
-                'Rusak Berat',
-            ]),
+            'keterangan' => [
+                'nullable',
+                'string',
+            ],
         ];
 
-        $rules['status_aset'] = [
-            'required',
-            Rule::in([
-                'Tersedia',
-                'Perlu Perbaikan',
-                'Nonaktif',
-            ]),
-        ];
-    }
+        // Kondisi dan status hanya divalidasi jika aset
+        // tidak sedang dipinjam.
+        if ($aset->status_aset !== 'Dipinjam') {
+            $rules['kondisi_aset'] = [
+                'required',
+                Rule::in([
+                    'Baik',
+                    'Rusak Ringan',
+                    'Rusak Berat',
+                ]),
+            ];
 
-    $validated = $request->validate($rules);
+            $rules['status_aset'] = [
+                'required',
+                Rule::in([
+                    'Tersedia',
+                    'Perlu Perbaikan',
+                    'Nonaktif',
+                ]),
+            ];
+        }
 
-    // Validasi kesesuaian kondisi dan status
-    // hanya untuk aset yang tidak sedang dipinjam.
-    if (
-        $aset->status_aset !== 'Dipinjam' &&
-        $validated['status_aset'] === 'Tersedia' &&
-        $validated['kondisi_aset'] !== 'Baik'
-    ) {
-        return back()
-            ->withInput()
-            ->withErrors([
-                'status_aset' => 'Aset hanya dapat berstatus Tersedia jika kondisinya Baik. Pilih Perlu Perbaikan atau Nonaktif.',
-            ]);
-    }
+        $validated = $request->validate($rules);
+
+        // Jenis aset Nonaktif tidak boleh mengalami perubahan status unit.
+        // Keterangan, lokasi, tanggal beli, dan gambar tetap bisa diedit.
+        if (
+            $aset->status_aset !== 'Dipinjam' &&
+            (
+                !$aset->jenis ||
+                $aset->jenis->status_jenis !== 'Aktif'
+            ) &&
+            $validated['status_aset'] !== $aset->status_aset
+        ) {
+            return back()
+                ->withInput()
+                ->withErrors([
+                    'status_aset' => 'Aktifkan Jenis Aset terlebih dahulu.',
+                ]);
+        }
+
+        // Validasi kesesuaian kondisi dan status.
+        if (
+            $aset->status_aset !== 'Dipinjam' &&
+            $validated['status_aset'] === 'Tersedia' &&
+            $validated['kondisi_aset'] !== 'Baik'
+        ) {
+            return back()
+                ->withInput()
+                ->withErrors([
+                    'status_aset' => 'Aset hanya dapat berstatus Tersedia jika kondisinya Baik. Pilih Perlu Perbaikan atau Nonaktif.',
+                ]);
+        }
 
         $gambarLama = $aset->gambar;
         $gambarBaru = null;
@@ -410,7 +413,6 @@ class AsetController extends Controller
             ->route('aset.index')
             ->with('success', 'Data aset berhasil diperbarui.');
     }
-
     /**
      * Mengaktifkan atau menonaktifkan Unit Aset.
      *

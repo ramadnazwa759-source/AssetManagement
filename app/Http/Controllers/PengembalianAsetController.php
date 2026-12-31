@@ -8,6 +8,7 @@ use App\Models\DetailUnitPeminjaman;
 use App\Models\PengembalianAset;
 use App\Models\DetailPengembalian;
 use App\Models\PeminjamanAset;
+use App\Models\JenisAset;
 use App\Models\RiwayatAset;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -257,7 +258,22 @@ class PengembalianAsetController extends Controller
                 // Menentukan kondisi dan status aset.
                 if ($kondisiKembali === 'Baik') {
                     $kondisiAset = 'Baik';
-                    $statusAset = 'Tersedia';
+
+                    // Memeriksa status Jenis Aset induk.
+                    $jenis = JenisAset::where(
+                        'id_jenis',
+                        $aset->get($unit->kode_aset)->id_jenis
+                    )
+                        ->lockForUpdate()
+                        ->first();
+
+                    // Unit hanya menjadi Tersedia jika jenisnya Aktif.
+                    $statusAset = (
+                        $jenis && $jenis->status_jenis === 'Aktif'
+                    )
+                        ? 'Tersedia'
+                        : 'Nonaktif';
+
                 } else {
                     $kondisiAset = $kondisiKembali;
                     $statusAset = 'Perlu Perbaikan';

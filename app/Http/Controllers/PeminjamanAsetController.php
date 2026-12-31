@@ -187,7 +187,7 @@ class PeminjamanAsetController extends Controller
                 'required',
                 'string',
                 'exists:jenis_aset,id_jenis',
-                
+
             ],
 
             'detail.*.jumlah_pinjam' => [
@@ -501,12 +501,24 @@ class PeminjamanAsetController extends Controller
 
                     // Unit hanya dikembalikan ke Tersedia
                     // jika masih dalam kondisi Baik.
-                    $statusAset = (
-                        $aset->kondisi_aset === 'Baik'
-                    )
-                        ? 'Tersedia'
-                        : 'Perlu Perbaikan';
+                    // Status unit mempertimbangkan kondisi aset
+                    // dan status Jenis Aset induknya.
+                    if ($aset->kondisi_aset === 'Baik') {
+                        $jenis = JenisAset::where(
+                            'id_jenis',
+                            $detail->id_jenis
+                        )
+                            ->lockForUpdate()
+                            ->first();
 
+                        $statusAset = (
+                            $jenis && $jenis->status_jenis === 'Aktif'
+                        )
+                            ? 'Tersedia'
+                            : 'Nonaktif';
+                    } else {
+                        $statusAset = 'Perlu Perbaikan';
+                    }
                     $aset->update([
                         'status_aset' => $statusAset,
                     ]);

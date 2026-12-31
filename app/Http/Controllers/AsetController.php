@@ -7,6 +7,7 @@ use App\Models\JenisAset;
 use App\Models\KategoriAset;
 use App\Models\LokasiAset;
 use App\Models\SubKategoriAset;
+use App\Models\RiwayatAset;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Storage;
@@ -282,7 +283,7 @@ class AsetController extends Controller
         );
     }
 
-     public function update(Request $request, string $id)
+    public function update(Request $request, string $id)
     {
         $aset = Aset::with('jenis')->findOrFail($id);
 
@@ -384,10 +385,31 @@ class AsetController extends Controller
             $validated['gambar'] = $gambarBaru;
         }
 
+        // Simpan status dan kondisi sebelum data diperbarui.
+        $statusLama = $aset->status_aset;
+        $kondisiLama = $aset->kondisi_aset;
+
         try {
             // Perbarui data aset.
             // created_at tetap dipertahankan.
             $aset->update($validated);
+
+            // Catat perubahan status apabila status berubah secara manual.
+            if ($statusLama !== $aset->status_aset) {
+                RiwayatAset::create([
+                    'kode_aset' => $aset->kode_aset,
+                    'jenis_aktivitas' => 'Perubahan Status',
+                    'tanggal_aktivitas' => now(),
+
+                    'kondisi_sebelumnya' => $kondisiLama,
+                    'kondisi_sesudahnya' => $aset->kondisi_aset,
+
+                    'status_sebelumnya' => $statusLama,
+                    'status_sesudahnya' => $aset->status_aset,
+
+                    'keterangan' => 'Status unit diubah secara manual melalui form Data Aset.',
+                ]);
+            }
         } catch (\Throwable $exception) {
             // Hapus gambar baru jika update database gagal.
             if (
@@ -413,6 +435,7 @@ class AsetController extends Controller
             ->route('aset.index')
             ->with('success', 'Data aset berhasil diperbarui.');
     }
+
     /**
      * Mengaktifkan atau menonaktifkan Unit Aset.
      *
@@ -436,8 +459,24 @@ class AsetController extends Controller
 
         // Aset tersedia dapat dinonaktifkan.
         if ($aset->status_aset === 'Tersedia') {
+            $statusLama = $aset->status_aset;
+
             $aset->update([
                 'status_aset' => 'Nonaktif',
+            ]);
+
+            RiwayatAset::create([
+                'kode_aset' => $aset->kode_aset,
+                'jenis_aktivitas' => 'Perubahan Status',
+                'tanggal_aktivitas' => now(),
+
+                'kondisi_sebelumnya' => $aset->kondisi_aset,
+                'kondisi_sesudahnya' => $aset->kondisi_aset,
+
+                'status_sebelumnya' => $statusLama,
+                'status_sesudahnya' => 'Nonaktif',
+
+                'keterangan' => 'Status unit diubah secara manual melalui Data Aset.',
             ]);
 
             return redirect()
@@ -460,6 +499,8 @@ class AsetController extends Controller
                     );
             }
 
+            $statusLama = $aset->status_aset;
+
             // Status mengikuti kondisi aset.
             $statusBaru = $aset->kondisi_aset === 'Baik'
                 ? 'Tersedia'
@@ -467,6 +508,20 @@ class AsetController extends Controller
 
             $aset->update([
                 'status_aset' => $statusBaru,
+            ]);
+
+            RiwayatAset::create([
+                'kode_aset' => $aset->kode_aset,
+                'jenis_aktivitas' => 'Perubahan Status',
+                'tanggal_aktivitas' => now(),
+
+                'kondisi_sebelumnya' => $aset->kondisi_aset,
+                'kondisi_sesudahnya' => $aset->kondisi_aset,
+
+                'status_sebelumnya' => $statusLama,
+                'status_sesudahnya' => $statusBaru,
+
+                'keterangan' => 'Status unit diaktifkan kembali secara manual melalui Data Aset.',
             ]);
 
             return redirect()

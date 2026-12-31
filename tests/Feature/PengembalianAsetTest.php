@@ -506,4 +506,123 @@ class PengembalianAsetTest extends TestCase
             'jumlah_dikembalikan' => 1,
         ]);
     }
+
+
+    // =====================================================
+    // UT-AM-PGN-007
+    // Pengembalian unit dalam kondisi Baik ketika
+    // Jenis Aset berstatus Nonaktif.
+    // =====================================================
+
+    public function test_UT_AM_PGN_007_pengembalian_baik_saat_jenis_aset_nonaktif(): void
+    {
+        $this->loginAsAdmin();
+
+        // Menyiapkan satu unit yang sedang dipinjam.
+        $loan = $this->createLoan(1);
+
+        $kodeAset = $loan['kode_aset'][0];
+
+        // Menonaktifkan Jenis Aset melalui controller.
+        $responseNonaktif = $this->patch(
+            route('jenis-aset.status', 'JNS-TEST')
+        );
+
+        $responseNonaktif->assertRedirect(
+            route('jenis-aset.index')
+        );
+
+        // Memastikan Jenis Aset menjadi Nonaktif.
+        $this->assertDatabaseHas('jenis_aset', [
+            'id_jenis' => 'JNS-TEST',
+            'status_jenis' => 'Nonaktif',
+        ]);
+
+        // Unit yang sedang dipinjam tidak ikut dinonaktifkan.
+        $this->assertDatabaseHas('aset', [
+            'kode_aset' => $kodeAset,
+            'status_aset' => 'Dipinjam',
+            'kondisi_aset' => 'Baik',
+        ]);
+
+        // Memastikan belum ada unit yang tersedia.
+        $this->assertSame(
+            0,
+            DB::table('aset')
+                ->where('id_jenis', 'JNS-TEST')
+                ->where('status_aset', 'Tersedia')
+                ->count()
+        );
+
+        // Mengembalikan unit dalam kondisi Baik.
+        $responsePengembalian = $this->submitReturn(
+            $loan['id_peminjaman'],
+            [
+                $kodeAset => 'Baik',
+            ]
+        );
+
+        $idPengembalian = DB::table('pengembalian_aset')
+            ->where('id_peminjaman', $loan['id_peminjaman'])
+            ->value('id_pengembalian');
+
+        // Memastikan pengembalian berhasil.
+        $this->assertNotNull($idPengembalian);
+
+        $responsePengembalian->assertRedirect(
+            route('pengembalian.show', $idPengembalian)
+        );
+
+        // Unit harus tetap Nonaktif meskipun kondisinya Baik.
+        $this->assertDatabaseHas('aset', [
+            'kode_aset' => $kodeAset,
+            'kondisi_aset' => 'Baik',
+            'status_aset' => 'Nonaktif',
+        ]);
+
+        // Detail unit peminjaman harus tercatat Dikembalikan.
+        $this->assertDatabaseHas('detail_unit_peminjaman', [
+            'kode_aset' => $kodeAset,
+            'status_unit' => 'Dikembalikan',
+        ]);
+
+        // Memastikan detail pengembalian tersimpan.
+        $this->assertDatabaseHas('detail_pengembalian', [
+            'id_pengembalian' => $idPengembalian,
+            'id_aset' => $kodeAset,
+            'kondisi' => 'Baik',
+            'status' => 'Dikembalikan',
+        ]);
+
+        // Memastikan riwayat perubahan status tercatat.
+        $this->assertDatabaseHas('riwayat_aset', [
+            'kode_aset' => $kodeAset,
+            'status_sebelumnya' => 'Dipinjam',
+            'status_sesudahnya' => 'Nonaktif',
+            'kondisi_sesudahnya' => 'Baik',
+        ]);
+
+        // Memastikan transaksi peminjaman selesai.
+        $this->assertDatabaseHas('peminjaman_aset', [
+            'id_peminjaman' => $loan['id_peminjaman'],
+            'status_peminjaman' => 'Dikembalikan',
+            'jumlah_dikembalikan' => 1,
+        ]);
+
+        // Memastikan stok total tidak berubah.
+        $this->assertDatabaseHas('jenis_aset', [
+            'id_jenis' => 'JNS-TEST',
+            'stok' => 1,
+            'status_jenis' => 'Nonaktif',
+        ]);
+
+        // Memastikan stok tersedia tetap 0.
+        $jumlahTersedia = DB::table('aset')
+            ->where('id_jenis', 'JNS-TEST')
+            ->where('status_aset', 'Tersedia')
+            ->count();
+
+        $this->assertSame(0, $jumlahTersedia);
+    }
+
 }

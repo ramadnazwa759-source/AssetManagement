@@ -7,6 +7,7 @@ use App\Models\Aset;
 use App\Models\RiwayatAset;
 use App\Models\SubKategoriAset;
 use App\Services\StockRules;
+use App\Services\UnitActivationRules;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -45,12 +46,8 @@ class JenisAsetController extends Controller
             ->latest()
             ->get();
 
-        return view(
-            'jenis-aset.index',
-            compact('jenis')
-        );
+        return view('jenis-aset.index', compact('jenis'));
     }
-
 
     /**
      * FR-AM-JNS-002
@@ -60,7 +57,6 @@ class JenisAsetController extends Controller
     {
         $subKategori = SubKategoriAset::all();
 
-        // Kode Jenis Aset dibuat otomatis oleh sistem.
         $idJenisBaru = $this->generateKodeJenis();
 
         return view(
@@ -68,7 +64,6 @@ class JenisAsetController extends Controller
             compact('subKategori', 'idJenisBaru')
         );
     }
-
 
     /**
      * FR-AM-JNS-002
@@ -96,7 +91,6 @@ class JenisAsetController extends Controller
                 'required',
                 'exists:sub_kategori_aset,id_sub_kategori',
             ],
-
             'nama_jenis' => [
                 'required',
                 'string',
@@ -104,13 +98,11 @@ class JenisAsetController extends Controller
                 'max:100',
                 'unique:jenis_aset,nama_jenis',
             ],
-
             'stok' => [
                 'required',
                 'integer',
                 'min:0',
             ],
-
             'deskripsi' => [
                 'nullable',
                 'string',
@@ -118,8 +110,6 @@ class JenisAsetController extends Controller
         ]);
 
         DB::transaction(function () use ($validated) {
-
-            // Kode Jenis Aset dibuat otomatis oleh sistem.
             $idJenis = $this->generateKodeJenis();
 
             $jenis = JenisAset::create([
@@ -132,15 +122,12 @@ class JenisAsetController extends Controller
             ]);
 
             // Membuat unit aset sesuai stok awal.
-            // Setiap unit langsung dicatat ke Riwayat Aset.
             for ($i = 0; $i < $validated['stok']; $i++) {
-
                 $aset = Aset::create([
                     'kode_aset' => $this->generateKodeAset(
                         $jenis->nama_jenis,
                         $jenis->id_jenis
                     ),
-
                     'id_jenis' => $jenis->id_jenis,
                     'id_lokasi' => null,
                     'nama_aset' => $jenis->nama_jenis,
@@ -151,19 +138,14 @@ class JenisAsetController extends Controller
                     'keterangan' => null,
                 ]);
 
-                // Mencatat riwayat penambahan unit aset.
                 $this->catatRiwayatPenambahan($aset);
             }
         });
 
         return redirect()
             ->route('jenis-aset.index')
-            ->with(
-                'success',
-                'Jenis aset berhasil ditambahkan.'
-            );
+            ->with('success', 'Jenis aset berhasil ditambahkan.');
     }
-
 
     /**
      * Menampilkan detail Jenis Aset.
@@ -175,12 +157,8 @@ class JenisAsetController extends Controller
             'aset',
         ])->findOrFail($id);
 
-        return view(
-            'jenis-aset.show',
-            compact('jenis')
-        );
+        return view('jenis-aset.show', compact('jenis'));
     }
-
 
     /**
      * FR-AM-JNS-003
@@ -197,7 +175,6 @@ class JenisAsetController extends Controller
             compact('jenis', 'subKategori')
         );
     }
-
 
     /**
      * FR-AM-JNS-003
@@ -236,7 +213,6 @@ class JenisAsetController extends Controller
                 'required',
                 'exists:sub_kategori_aset,id_sub_kategori',
             ],
-
             'nama_jenis' => [
                 'required',
                 'string',
@@ -246,7 +222,6 @@ class JenisAsetController extends Controller
                     $jenis->id_jenis .
                     ',id_jenis',
             ],
-
             'deskripsi' => [
                 'nullable',
                 'string',
@@ -261,12 +236,8 @@ class JenisAsetController extends Controller
 
         return redirect()
             ->route('jenis-aset.index')
-            ->with(
-                'success',
-                'Jenis aset berhasil diperbarui.'
-            );
+            ->with('success', 'Jenis aset berhasil diperbarui.');
     }
-
 
     /**
      * FR-AM-JNS-005
@@ -283,15 +254,12 @@ class JenisAsetController extends Controller
             ],
         ]);
 
-        // Proses penambahan stok dilakukan dalam transaksi.
         $berhasil = DB::transaction(function () use ($id, $validated) {
-
             // Mengunci data Jenis Aset selama proses penambahan stok.
             $jenis = JenisAset::where('id_jenis', $id)
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            // Menggunakan aturan penambahan stok dari StockRules.
             $rules = new StockRules();
 
             // VR-AM-JNS-010
@@ -303,28 +271,23 @@ class JenisAsetController extends Controller
             $stokLama = (int) $jenis->stok;
             $tambahStok = (int) $validated['tambah_stok'];
 
-            // Menghitung jumlah stok baru menggunakan StockRules.
             $stokBaru = $rules->calculateNewStock(
                 $stokLama,
                 $tambahStok
             );
 
-            // Memperbarui jumlah stok pada Jenis Aset.
             $jenis->update([
                 'stok' => $stokBaru,
             ]);
 
             // VR-AM-JNS-012
             // Membuat unit baru sebanyak jumlah stok tambahan.
-            // Setiap unit langsung dicatat ke Riwayat Aset.
             for ($i = 0; $i < $tambahStok; $i++) {
-
                 $aset = Aset::create([
                     'kode_aset' => $this->generateKodeAset(
                         $jenis->nama_jenis,
                         $jenis->id_jenis
                     ),
-
                     'id_jenis' => $jenis->id_jenis,
                     'id_lokasi' => null,
                     'nama_aset' => $jenis->nama_jenis,
@@ -335,14 +298,12 @@ class JenisAsetController extends Controller
                     'keterangan' => null,
                 ]);
 
-                // Mencatat riwayat penambahan unit aset.
                 $this->catatRiwayatPenambahan($aset);
             }
 
             return true;
         });
 
-        // Jika Jenis Aset Nonaktif, penambahan stok ditolak.
         if (!$berhasil) {
             return back()
                 ->withErrors([
@@ -351,15 +312,10 @@ class JenisAsetController extends Controller
                 ]);
         }
 
-        // Jika berhasil, kembali ke halaman Jenis Aset.
         return redirect()
             ->route('jenis-aset.index')
-            ->with(
-                'success',
-                'Stok aset berhasil ditambahkan.'
-            );
+            ->with('success', 'Stok aset berhasil ditambahkan.');
     }
-
 
     /**
      * FR-AM-JNS-006
@@ -371,24 +327,19 @@ class JenisAsetController extends Controller
     public function ubahStatus(string $id)
     {
         DB::transaction(function () use ($id) {
-
             $jenis = JenisAset::where('id_jenis', $id)
                 ->lockForUpdate()
                 ->firstOrFail();
 
             if ($jenis->status_jenis === 'Aktif') {
-
                 // Menonaktifkan Jenis Aset.
                 $jenis->update([
                     'status_jenis' => 'Nonaktif',
                 ]);
 
                 /*
-                 * Hanya unit yang berstatus Tersedia
-                 * yang diubah menjadi Nonaktif.
-                 *
-                 * Unit Dipinjam dan Perlu Perbaikan
-                 * tetap mempertahankan statusnya.
+                 * Hanya unit berstatus Tersedia
+                 * yang ikut dinonaktifkan.
                  */
                 $unitTersedia = $jenis->aset()
                     ->where('status_aset', 'Tersedia')
@@ -396,40 +347,67 @@ class JenisAsetController extends Controller
                     ->get();
 
                 foreach ($unitTersedia as $aset) {
-
                     $statusLama = $aset->status_aset;
 
                     $aset->update([
                         'status_aset' => 'Nonaktif',
                     ]);
 
-                    // Mencatat perubahan status unit.
                     $this->catatRiwayatStatus(
                         $aset,
                         $statusLama,
                         'Nonaktif',
-                        'Status unit berubah karena Jenis Aset dinonaktifkan.'
+                        UnitActivationRules::REASON_TYPE_DEACTIVATION
                     );
                 }
-
             } else {
-
                 // Mengaktifkan kembali Jenis Aset.
                 $jenis->update([
                     'status_jenis' => 'Aktif',
                 ]);
 
                 /*
-                 * Unit yang sebelumnya Nonaktif
-                 * dikembalikan sesuai kondisi masing-masing.
+                 * Mengambil riwayat status terakhir setiap unit.
+                 * Hanya unit yang perubahan status terakhirnya
+                 * disebabkan oleh penonaktifan Jenis Aset
+                 * yang boleh diaktifkan kembali.
                  */
+                $riwayatTerakhir = RiwayatAset::query()
+                    ->whereIn(
+                        'id_riwayat',
+                        RiwayatAset::query()
+                            ->selectRaw('MAX(id_riwayat)')
+                            ->whereIn(
+                                'kode_aset',
+                                $jenis->aset()->select('kode_aset')
+                            )
+                            ->groupBy('kode_aset')
+                    )
+                    ->get([
+                        'kode_aset',
+                        'status_sesudahnya',
+                        'keterangan',
+                    ]);
+
+                // Memeriksa alasan penonaktifan menggunakan aturan khusus.
+                $activationRules = new UnitActivationRules();
+
+                $kodeAsetOtomatisNonaktif = $riwayatTerakhir
+                    ->filter(function ($riwayat) use ($activationRules) {
+                        return $activationRules->canReactivateAutomatically(
+                            $riwayat->status_sesudahnya,
+                            $riwayat->keterangan
+                        );
+                    })
+                    ->pluck('kode_aset');
+
                 $unitNonaktif = $jenis->aset()
                     ->where('status_aset', 'Nonaktif')
+                    ->whereIn('kode_aset', $kodeAsetOtomatisNonaktif)
                     ->lockForUpdate()
                     ->get();
 
                 foreach ($unitNonaktif as $aset) {
-
                     $statusLama = $aset->status_aset;
 
                     $statusBaru = $aset->kondisi_aset === 'Baik'
@@ -440,7 +418,6 @@ class JenisAsetController extends Controller
                         'status_aset' => $statusBaru,
                     ]);
 
-                    // Mencatat perubahan status unit.
                     $this->catatRiwayatStatus(
                         $aset,
                         $statusLama,
@@ -461,7 +438,6 @@ class JenisAsetController extends Controller
             ->route('jenis-aset.index')
             ->with('success', $pesan);
     }
-
 
     /**
      * Mencatat riwayat penambahan unit aset.
@@ -484,7 +460,6 @@ class JenisAsetController extends Controller
                 . ' (' . $aset->id_jenis . ').',
         ]);
     }
-
 
     /**
      * Mencatat perubahan status unit aset.
@@ -509,7 +484,6 @@ class JenisAsetController extends Controller
             'keterangan' => $keterangan,
         ]);
     }
-
 
     /**
      * Generate kode Jenis Aset otomatis.
@@ -548,14 +522,12 @@ class JenisAsetController extends Controller
             );
 
             $nomorBaru++;
-
         } while (
             JenisAset::where('id_jenis', $kode)->exists()
         );
 
         return $kode;
     }
-
 
     /**
      * Generate kode Unit/Data Aset.
@@ -582,14 +554,12 @@ class JenisAsetController extends Controller
             );
 
             $nomor++;
-
         } while (
             Aset::where('kode_aset', $kode)->exists()
         );
 
         return $kode;
     }
-
 
     /**
      * Mengambil 3 huruf pertama dari nama Jenis Aset.
